@@ -284,6 +284,22 @@ tr.kid td:first-child{padding-left:34px;box-shadow:inset 3px 0 0 #8b5cf6}
 .thp i{position:absolute;left:0;top:0;bottom:0;width:26%}
 .thp b{position:absolute;left:34%;top:10px;width:34%;height:10px;border-radius:6px}
 .thp em{position:absolute;left:34%;right:8%;bottom:8px;height:20px;border-radius:6px}
+.ccs{display:grid;grid-template-columns:1fr auto;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px;font-size:13px}
+.ccs>span{padding:7px 12px;border-bottom:1px solid var(--line)}
+.ccs>.g{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.ccs>.b{background:color-mix(in srgb,#3b82f6 14%,transparent)}
+.ccs>.h{font-weight:800}
+.ccs>.w{grid-column:1/-1;color:var(--mut);border-bottom:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--bg)}
+.seg label{margin:0 0 4px;font-size:11.5px}
+.seg .segm,.seg>.chip{grid-column:1/-1}
+.seg>.chip{justify-self:end}
+.ccv{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.ccvh{padding:10px 14px;font-weight:800}
+.ccvh.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ccvh.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.ccvh.err{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.ccvi{display:flex;gap:10px;padding:8px 14px;border-top:1px solid var(--line);line-height:1.4}
 @media (max-width:860px){
  .side{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}
  .side.show{transform:none}
@@ -336,6 +352,7 @@ let T=[];
 const MENU=[
  {id:'seg',label:'Seguimiento',icon:'seg'},
  {id:'evt',label:'Plantilla de Seguimiento',icon:'doc'},
+ {id:'cc',label:'Cuadro de Cierre',icon:'doc'},
  {id:'esc',label:'Escalamiento',icon:'esc',sub:Object.keys(TYPES)},
  {id:'res',label:'Resueltos',icon:'ok'},
  {id:'del',label:'Eliminados',icon:'trash'},
@@ -407,7 +424,7 @@ function render(){
  const sb=$('#sumBtn');if(sb)sb.style.display=cur.startsWith('esc:')?'':'none';
  const hb=$('#shBtn');if(hb)hb.style.display=(cur==='seg'||cur.startsWith('esc:'))?'':'none';
  const v=$('#view');v.classList.toggle('evtv',cur==='evt');const isEsc=cur.startsWith('esc:');const type=isEsc?cur.slice(4):null;
- $('#newBtn').style.display=(cur==='cfg'||cur==='help'||cur==='res'||cur==='del'||cur==='evt')?'none':'';$('#newBtn').textContent=({'esc:Corte':'+ Escalar corte','esc:N1':'+ Escalar N1','esc:Eléctrico':'+ Escalar eléctrico','esc:OTN':'+ Escalar OTN','esc:Fibra Oscura':'+ Escalar fibra oscura','esc:Proveedor Escalamiento':'+ Nueva plantilla de seguimiento'})[cur]||'+ Nuevo escalamiento';
+ $('#newBtn').style.display=(cur==='cfg'||cur==='help'||cur==='res'||cur==='del'||cur==='evt'||cur==='cc')?'none':'';$('#newBtn').textContent=({'esc:Corte':'+ Escalar corte','esc:N1':'+ Escalar N1','esc:Eléctrico':'+ Escalar eléctrico','esc:OTN':'+ Escalar OTN','esc:Fibra Oscura':'+ Escalar fibra oscura','esc:Proveedor Escalamiento':'+ Nueva plantilla de seguimiento'})[cur]||'+ Nuevo escalamiento';
  if(cur==='seg'){
   $('#title').textContent='Seguimiento';$('#subtitle').textContent='Estado en vivo de todos los incidentes';
   const open=LV().filter(t=>t.st!=='Resuelto');
@@ -421,6 +438,7 @@ function render(){
   const list=LV().filter(t=>t.type===type&&t.st!=='Resuelto');
   v.innerHTML=`<div class="card"><div class="card-h"><h2>${list.length} incidentes de ${type}</h2></div>${rows(list)}</div>`;
  }else if(cur==='evt'){evtView(v);
+ }else if(cur==='cc'){ccView(v)
  }else if(cur==='del'){
   $('#title').textContent='Eliminados';$('#subtitle').textContent='Tickets eliminados: puedes restaurarlos';
   const dl=T.filter(t=>t.del);
@@ -920,8 +938,8 @@ function alForm(id){
 }
 function dataCard(){return `<div class="card" style="margin-top:18px"><div class="card-h"><h2>Datos de la página</h2></div><div class="set"><div><b>Dejar la página limpia</b><small>Borra todos los tickets, seguimientos, borradores y avances. Conserva tu nombre, la base de nodos, los clientes, las alarmas y el tema.</small></div><button class="btn" id="dt-clean" style="background:var(--bad);box-shadow:none">Borrar datos</button></div></div>`}
 function wipeData(){
- T=[];EV=null;W=null;WFor=null;AVE=null;EXP.clear();AL.fired={};
- try{['netops-T','netops-EV','netops-WD'].forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.startsWith('netops-dr-')).forEach(k=>localStorage.removeItem(k));saveAL()}catch(e){}
+ T=[];CC=[];EV=null;W=null;WFor=null;AVE=null;EXP.clear();AL.fired={};
+ try{['netops-T','netops-EV','netops-WD','netops-cc'].forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.startsWith('netops-dr-')).forEach(k=>localStorage.removeItem(k));saveAL()}catch(e){}
 }
 function cleanData(){
  open(`<h3>Borrar todos los datos</h3><p class="sub2">Se eliminarán todos los tickets, seguimientos, borradores y avances. Esta acción no se puede deshacer.</p><div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="dt-ok" style="background:var(--bad);box-shadow:none">Sí, borrar todo</button></div>`);
@@ -962,7 +980,7 @@ function shareModal(){
 }
 function backupObj(){
  let nodos=null;try{nodos=JSON.parse(localStorage.getItem('netops-nodos')||'null')}catch(e){}
- return {app:'netops',v:1,at:Date.now(),by:ME,tickets:JSON.parse(JSON.stringify(T)),alarms:AL.alarms,clientes:CUSTOM,proveedores:PROVS,tiposElec:ELTIPOS,nodosElec:ELNODOS,nodos};
+ return {app:'netops',v:1,at:Date.now(),by:ME,tickets:JSON.parse(JSON.stringify(T)),alarms:AL.alarms,clientes:CUSTOM,proveedores:PROVS,tiposElec:ELTIPOS,nodosElec:ELNODOS,nodos,cuadros:CC};
 }
 async function exportBackup(){
  const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`respaldo-seguimiento-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
@@ -983,7 +1001,7 @@ async function importBackup(f){
   if(rep)T=o.tickets;else o.tickets.forEach(t=>{const i=T.findIndex(x=>x.id===t.id);if(i>=0)T[i]=t;else T.push(t)});
   T.sort((a,b)=>(b.created||b._u||0)-(a.created||a._u||0));
   merge(CUSTOM,o.clientes,'netops-clientes');merge(PROVS,o.proveedores,'netops-provs');merge(ELTIPOS,o.tiposElec,'netops-eltipos');merge(ELNODOS,o.nodosElec,'netops-elnodos');
-  (o.alarms||[]).forEach(a=>{if(a&&a.id&&!AL.alarms.some(x=>x.id===a.id))AL.alarms.push(a)});
+  (o.alarms||[]).forEach(a=>{if(a&&a.id&&!AL.alarms.some(x=>x.id===a.id))AL.alarms.push(a)});(o.cuadros||[]).forEach(d=>{if(d&&d.id&&!CC.some(x=>x.id===d.id))CC.push(d)});
   if(Array.isArray(o.nodos)&&o.nodos.length){NODOS=mkNodos(o.nodos);try{localStorage.setItem('netops-nodos',JSON.stringify(o.nodos))}catch(e){}}
   EV=null;W=null;WFor=undefined;AVE=null;saveAL();close();buildNav();render();toast(ho?pr+(pr===1?' ticket recibido':' tickets recibidos'):n+(n===1?' ticket cargado':' tickets cargados'));
  };
@@ -999,22 +1017,570 @@ function resolverTicket(t,at,tm){
  ks.forEach(k=>{const m=k.ev&&k.ev.t0?Math.max(ms,k.ev.t0,k.ev.suspSince||0):ms;const kt=k.ev&&k.ev.t0?evTimesAt(k.ev,m):null;one(k,kt?sumTxt(kt):'',m)});
  return ks.length;
 }
-function cerrarModal(t,cb){
- const ev=t.ev,ks=T.filter(k=>k.parent===t.id&&!k.del&&k.st!=='Resuelto');let at=nowLocal();
+const CIERRE_TXT=`
+@Avería en Fibra Óptica
+=Falla Mantenimiento Preventivo
+Atenuación en Herraje
+Atenuación en Vano
+Caja de empalme Desplomada
+Daño de enfrentador
+Daño de patch cord
+Daño interno ODF
+Hilo abierto en Caja de Empalme
+Hilo abierto en Vano
+Hilo atenuado en Caja de Empalme
+Intermitencia con causa no identificada
+Reserva Desplomada
+=Fortuito
+Accidente de Tránsito
+Arbol desplomado
+Incendio/Quemadura
+Poste Desplomado
+Roce con poste o árbol
+Sobretensión en vano
+Vegetación frondosa
+Doble Apertura de Anillo
+=Trabajos Propios
+Afectación por atención de corte parcial
+Afectación por inclusión de nuevo cliente
+Afectación por Intervención de Red
+Afectación por Mantenimiento Preventivo
+Error de Planeación / Instrucción
+Extensión de Ventana de Mantenimiento
+Falla en Ventana de mantenimiento
+Trabajo no notificado
+Mantenimiento correctivo Asumido
+=Infraestructura Eléctrica
+Cambios de Poste
+Contacto con línea eléctrica
+Daño de transformador
+Daño en caja de abonados
+Daño Infraestructura electrica
+Inducción con red eléctrica
+Trabajos en la red eléctrica
+Cortocircuito en recámara
+Quemadura por corto circuito
+=Animales
+Ardilla
+Ratas
+Insectos
+Pájaros Carpinteros
+Otros
+=Trabajos de Terceros
+Falla en red del proveedor
+Manipulación por tercero
+Obras Públicas
+Podas externas realizadas por terceros
+Podas realizadas por la eléctrica
+Servidumbres
+Trabajos de Obra civil
+=Vandalismo
+Hurto Caja de empalme
+Hurto Fibra Óptica
+Intento de Hurto
+Machetazo
+Terrorismo/Explosión
+Perforación en cable
+Sabotaje
+Arma de Fuego
+Robo de Poste
+Protesta Social
+=Vehículo Pesado
+Vehiculo Carga Alta
+Maquinaría Pesada
+Vehículos Marítimos
+Vehículos Aereos
+=Inclemencias Climáticas / Fuerza Mayor
+Inundación
+Terremotos
+Inclemencias Climáticas / Fuerza Mayor
+Vendaval
+Tormenta Eléctrica
+Incendios Forestales
+Huracán
+=Trabajo Programado
+Animales
+Fortuito
+Manipulación por tercero
+Vandalismo
+Inclemencias Climáticas
+Vehículo Pesado
+Falla de Mantenimiento Preventivo
+Desconocido
+@ENERGÍA
+=Equipos
+Disparo de breaker o protección
+Banco de baterías / Agotamiento
+Equipo de Rectificador, UPS, Inversor.
+Regleta eléctrica
+Planta de emergencia
+Falla de Transferencia
+=Fortuito
+Desconocido
+Cortocircuito en nodo concentrador
+Incendio
+Quemaduras por corto circuito
+Planta electrica/Respaldo
+Otros
+=Trabajos de Terceros
+Corte no programado suministro de energia
+Manipulación indebida
+Trabajos de obra civil
+Otros
+Manipulación externa de terceros
+=Vandalismo
+Hurto/Intento de hurto
+Sabotaje
+Otros
+=Trabajos Propios
+Falla notificacion alarma
+Manipulación propia, error de instrucción
+Corte programado energia/Suministro electrico proveedor
+Falta de mantenimiento preventivo
+=Ambiente
+Alta temperatura en equipos
+Condiciones irregulares de Humedad
+Condiciones inrregulares/Temperatura
+=Inclemencias Climáticas
+Tormenta Eléctrica
+Desastre Natural
+=Animales
+Roedores
+Insectos
+Aves
+@INALAMBRICO
+=Ambiente
+Alta temperatura en equipos
+Condiciones irregulares de Humedad
+Condiciones inrregulares/Temperatura
+=Animales
+Ardilla
+Ratas
+Insectos
+Aves
+Otros
+=Equipos
+Disparo de breaker o protección
+Banco de baterías / Agotamiento
+Equipo de Rectificador, UPS, Inversor.
+Regleta eléctrica
+Planta de emergencia
+Falla de Transferencia
+=Falla en Mantenimiento Preventivo
+Soporte averiado
+Humedad en conectores/cable
+Desalineación de antena (cliente)
+Desalineación de antena (nodo)
+Patchcord averiado
+=Falla en medio de transmisión FO
+Corte en FO Odu - Sw
+Corte de FO en anillo de transmisión
+Problema en la red de transmisión
+=Fortuito
+Obstrucción de línea de vista
+Incendio/Quemadura
+Desplome de Infraestructura
+Desconocido
+Cortocircuito en nodo concentrador
+Incendio
+Quemaduras por corto circuito
+Planta electrica/Respaldo
+Otros
+=Inclemencias Climáticas
+Inundación
+Terremotos
+Deslizamiento de Tierra
+Vendaval
+Tormenta Eléctrica
+Incendios Forestales
+Fuertes brisas
+=Interferencia
+Ruído Electromagnético
+Sobreuso de Frecuencia por Terceros
+Reflexiones de Señal
+=Trabajos de Terceros
+Trabajos de Obra civil
+Obras Públicas
+Manipulación indebida
+Servidumbres
+Falla en red de proveedor
+Corte no programado suministro de energia
+=Trabajos Propios
+Afectación por Mantenimiento Preventivo
+Equipos apagados manualmente/sin respaldo
+Error de Planeación / Instrucción
+Error en configuración / Monitoreo NOC
+Extensión de Ventana de Mantenimiento
+Falla en Ventana de mantenimiento
+VLAN no propagada
+Falla notificacion alarma
+Manipulación propia, error de instrucción
+Corte programado energia/Suministro electrico proveedor
+=Vandalismo
+Hurto de Cable
+Hurto de Batería
+Hurto de Antena
+Hurto de Router
+Daños en nodo
+Sabotaje
+@EQUIPOS
+=Hardware/Software
+Daño total o parcial
+Caida/Falla de protocolo
+Desconfiguración de equipo
+Avería de SFP/Interface/Puerto
+Bloqueo de Puerto
+Falla Fuente (del equipo)
+Falla Software
+Reinicio inesperado
+=Fortuito
+Bloqueos
+Cambios de configuración sin causa
+Desconocido
+Incendio
+Quemaduras por corto circuito
+Doble apertura de anillo
+Otros
+=Trabajos Propios
+Error configuración
+Error documentación
+Manipulación indebida
+Exceso en ventana de mantenimiento
+Fallo evaluación impacto
+Loops/Bucles
+Trabajo no notificado
+Otros
+Puesta en marcha
+=Vandalismo
+Hurto/Intento de hurto
+Sabotaje
+=Trabajos de terceros
+Manipulación indebida
+=Inclemencias Climáticas
+Tormenta Eléctrica
+Desastre Natural
+=Saturación
+Corte de Fibra Óptica
+Doble apertura de anillo
+Trabajos Propios
+Saturación por fuerza mayor
+Capacidad de Red
+Cálculo Balanceo VC
+@CLIENTE
+=Conectores
+Manipulación Errónea / Suciedad
+Patchcord Dañado / Doblado
+SFP / Pigtail Dañado
+SFP inhibido
+=Energía
+Sin suministro eléctrico
+Falla de respaldo
+Reinicio eléctrico CPE
+=Equipo CPE
+Equipo inhibido
+Equipo dañado (sin protección)
+Apagado / Desconectado
+Negociación / Acceso-Troncal
+Mac-Address tabla corrupta
+Condiciones físicas inadecuadas
+Puerto LAN inhibido
+=Fibra Óptica
+Daño de FO
+Manipulación Errónea
+=No Determinada
+Sin acciones correctivas
+Reestablece sin intervención
+Pruebas exitosas
+Mediciones FO completas
+=Red LAN / NNI (Cliente)
+Puerto Caído/Intermitente
+No mac-address / tráfico
+Saturación
+Equipo Desconectado/Apagado
+Configuraciónes erróneas
+CRC Puerto cliente
+Otros
+Loop/Broadcast/Multicast/DDoS
+=Solicitudes
+Gráficas de consumo
+Información de enlace
+Certificación
+Portal de monitoreo (Agregar y/o modificar)
+DNS / PRTG / Dominio
+Solicitud área comercial/PM
+Modificación sesiones BGP
+Revisión de CPE
+Reacomodo Equipo o FO
+Otros
+=No Aplica
+Ticket Duplicado
+Mal Reporte
+Servicio Suspendido/Cancelado
+Servicio en implementación
+VM Notificada
+Sin accesos o respuesta
+Servidores de Monitoreo/Gestión
+@Red Externa
+=Servicio Capacidad
+=Servicio Fibra Oscura
+=Servicio Inalámbrico
+*Corte de Fibra Óptica
+*Falla en Hardware
+*Falla en Software
+*Ventana de Mantenimiento No Notificada
+*Exceso de Tiempo en Ventana de Mantenimiento
+*Suspensión de Servicio
+*Gestiones Administrativas Erróneas
+*Cancelación de Servicio
+*Falla en Suministro de Energía
+*Degradación de Servicio
+*Caida/Falla de protocolo
+`;
+const CIERRE=(()=>{const o={};let e=null,p=null;CIERRE_TXT.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='@'){e=l.slice(1);o[e]={prim:[],sec:{},all:[]};p=null}else if(l[0]==='='){p=l.slice(1);o[e].prim.push(p);o[e].sec[p]=[]}else if(l[0]==='*'){o[e].all.push(l.slice(1))}else if(p)o[e].sec[p].push(l)});return o})();
+const secOf=(e,p)=>{const c=CIERRE[e];return c?(c.all.length?c.all:(c.sec[p]||[])):[]};
+function cierreFields(cs){
+ const opts=(arr,v)=>`<option value="">Seleccionar…</option>${arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}`;
+ const pr=CIERRE[cs.elem]?CIERRE[cs.elem].prim:[],sc=secOf(cs.elem,cs.prim);
+ return `<div class="sech" style="margin-top:14px">🧾 Cuadro de cierre</div>
+ <label for="cc-elem">Elemento afectado</label><select id="cc-elem">${opts(Object.keys(CIERRE),cs.elem)}</select>
+ <label for="cc-prim">Causa primaria</label><select id="cc-prim" ${pr.length?'':'disabled'}>${opts(pr,cs.prim)}</select>
+ <label for="cc-sec">Causa secundaria</label><select id="cc-sec" ${sc.length?'':'disabled'}>${opts(sc,cs.sec)}</select>`;
+}
+function wireCierre(cs){
+ const g=k=>document.getElementById('cc-'+k);
+ const fill=(k,arr)=>{const e=g(k);e.innerHTML=`<option value="">Seleccionar…</option>${arr.map(x=>`<option>${esc(x)}</option>`).join('')}`;e.disabled=!arr.length;e.style.borderColor=''};
+ g('elem').onchange=()=>{cs.elem=g('elem').value;cs.prim='';cs.sec='';g('elem').style.borderColor='';fill('prim',CIERRE[cs.elem]?CIERRE[cs.elem].prim:[]);fill('sec',[])};
+ g('prim').onchange=()=>{cs.prim=g('prim').value;cs.sec='';g('prim').style.borderColor='';fill('sec',secOf(cs.elem,cs.prim))};
+ g('sec').onchange=()=>{cs.sec=g('sec').value;g('sec').style.borderColor=''};
+}
+let BRIGS=[];try{BRIGS=JSON.parse(localStorage.getItem('netops-brigs')||'[]')}catch(e){}
+let CC=[];try{CC=JSON.parse(localStorage.getItem('netops-cc')||'[]')}catch(e){}
+const AMBITOS=['Metropolitano','Larga Distancia'];
+const CIERRE_EST=['En diagnóstico','En progreso','Suspendido','Pendiente cliente','Escalado Proveedor'];
+const CIERRE_RESP=['Ufinet','Cliente','Otros'];
+const coordTxt=c=>(c.lat||c.lon)?[c.lat,c.lon].filter(Boolean).join(', '):(c.lugar||'');
+const hasCierre=c=>!!(c&&(c.brig||c.amb||c.elem||c.prim||c.sec||c.sol||c.razon||c.lugar||c.lat||c.lon||(c.segs&&c.segs.length)));
+function calcCierre(ini,fin,segs){
+ const a=ini?Date.parse(ini):NaN,b=fin?(typeof fin==='number'?fin:Date.parse(fin)):NaN;
+ if(isNaN(a)||isNaN(b)||b<a)return null;
+ const tot=b-a;let cli=0,otr=0,cur=a;
+ (segs||[]).map(s=>({a:Date.parse(s.ini),b:Date.parse(s.fin),r:s.resp})).filter(s=>!isNaN(s.a)&&!isNaN(s.b)&&s.b>s.a).sort((x,y)=>x.a-y.a).forEach(s=>{
+  const st=Math.max(s.a,cur,a),en=Math.min(s.b,b);
+  if(en>st){if(s.r==='Cliente')cli+=en-st;else if(s.r==='Otros')otr+=en-st;cur=Math.max(cur,en)}
+ });
+ const no=cli+otr,ufi=tot-no;
+ return {tot,cli,otr,no,ufi,imp:ufi};
+}
+function cuadroLines(c,ini,fin,b,id){
+ const L=(k,v)=>`${b||'*'} ${k}: ${v||''}`,r=calcCierre(ini,fin,c.segs);
+ const out=[L('Ticket',c.ticket||id),L('Hora inicio de la incidencia',ini?fdt(ini)+' GMT-5':''),L('Hora fin de la incidencia',fin?fdt(fin)+' GMT-5':''),
+  L('Tiempo total de la falla',r?fdur(r.tot):''),L('Tiempo imputable a Cliente',r?fdur(r.cli):''),L('Tiempo imputable a Otros',r?fdur(r.otr):''),L('Tiempo no imputable',r?fdur(r.no):''),L('Tiempo imputable a Ufinet',r?fdur(r.ufi):''),L('Tiempo total imputable',r?fdur(r.imp):'')];
+ const sg=(c.segs||[]).filter(s=>s&&(s.est||s.ini||s.fin||s.resp||s.mot));
+ if(sg.length){out.push('TM | HORA INICIO / FIN | RESPONSABLE / MOTIVO');sg.forEach(s=>out.push(`   - ${s.est||''} | ${s.ini?fhm(Date.parse(s.ini)):''} → ${s.fin?fhm(Date.parse(s.fin)):''} | ${s.resp||''}${s.mot?' / '+s.mot:''}`))}
+ out.push(L('Causa de la falla',[c.elem,c.prim,c.sec].filter(Boolean).join(' / ')),L('Solución',String(c.sol||'').replace(/\s*\n+\s*/g,' ')),L('Razón de tiempo no imputable',String(c.razon||'').replace(/\s*\n+\s*/g,' ')),L('Lugar del daño (Coordenadas)',coordTxt(c)),L('Brigada',c.brig),L('Ámbito de la falla',c.amb));
+ return out;
+}
+const cierreLines=w=>hasCierre(w.cierre)?['','--------CUADRO DE CIERRE - NO COMPUTA SLA--------',...cuadroLines(w.cierre,w.acc,w.endAt,'*',w.id)]:[];
+function parseCausa(str){
+ str=(str||'').trim();if(!str)return {};
+ for(const e of Object.keys(CIERRE)){
+  if(str!==e&&!str.startsWith(e+' / '))continue;
+  const rest=str===e?'':str.slice(e.length+3);
+  const ps=[...CIERRE[e].prim].sort((a,b)=>b.length-a.length);
+  for(const p of ps){if(rest===p)return {elem:e,prim:p,sec:''};if(rest.startsWith(p+' / '))return {elem:e,prim:p,sec:rest.slice(p.length+3)}}
+  return {elem:e,prim:'',sec:rest};
+ }
+ return {sec:str};
+}
+function suspSegs(avs,fin){
+ const L=(avs||[]).filter(a=>a.who==='Suspensión de tiempos'||a.who==='Reanudación de tiempos').sort((x,y)=>(Date.parse(x.at)||0)-(Date.parse(y.at)||0));
+ const out=[];let ab=null;
+ L.forEach(a=>{if(a.who==='Suspensión de tiempos')ab=a;else if(ab){out.push({est:'Suspendido',resp:'',ini:ab.at,fin:a.at,mot:ab.txt||''});ab=null}});
+ if(ab&&fin)out.push({est:'Suspendido',resp:'',ini:ab.at,fin,mot:ab.txt||''});
+ return out;
+}
+function unionMs(list,a,b){
+ let tot=0,cur=a;
+ list.map(s=>({a:Math.max(s.a,a),b:Math.min(s.b,b)})).filter(s=>s.b>s.a).sort((x,y)=>x.a-y.a).forEach(s=>{const st=Math.max(s.a,cur);if(s.b>st){tot+=s.b-st;cur=s.b}});
+ return tot;
+}
+function valCierre(ev,ini,fin,segs,cs){
+ const it=[],P=(lv,x)=>it.push({lv,x});
+ const a=ini?Date.parse(ini):NaN,b=fin?Date.parse(fin):NaN;
+ if(isNaN(a)||isNaN(b)){P('err','Falta la hora de inicio o de fin de la incidencia.');return it}
+ if(b<=a){P('err','La hora de fin debe ser posterior a la hora de inicio.');return it}
+ const r=calcCierre(ini,fin,segs),sum=r.cli+r.otr+r.ufi;
+ P(Math.abs(sum-r.tot)<1000?'ok':'err',`Cliente ${fdur(r.cli)} + Otros ${fdur(r.otr)} + Ufinet ${fdur(r.ufi)} = ${fdur(sum)} · Total de la falla ${fdur(r.tot)}`);
+ const bad=segs.map((s,i)=>({s,i})).filter(({s})=>!s.est||!s.resp||!s.ini||!s.fin||Date.parse(s.fin)<=Date.parse(s.ini));
+ if(bad.length)P('warn',`Eventos incompletos o con el fin antes del inicio: ${bad.map(({i})=>i+1).join(', ')}.`);
+ const val=segs.map((s,i)=>({a:Date.parse(s.ini),b:Date.parse(s.fin),i,e:s.est})).filter(s=>!isNaN(s.a)&&!isNaN(s.b)&&s.b>s.a).sort((x,y)=>x.a-y.a);
+ const fuera=val.filter(s=>s.a<a||s.b>b);
+ if(fuera.length)P('warn',`Eventos fuera del rango de la incidencia (se recortan): ${fuera.map(s=>s.i+1).join(', ')}.`);
+ const cru=[];let mx=-Infinity;val.forEach(s=>{if(s.a<mx)cru.push(s.i+1);mx=Math.max(mx,s.b)});
+ if(cru.length)P('warn',`Eventos que se cruzan con otro anterior: ${cru.join(', ')}. El tiempo en común se cuenta una sola vez.`);
+ if(ev&&ev.t0){
+  const susSeg=unionMs(val.filter(s=>s.e==='Suspendido'),a,b),susSig=evTimesAt({...ev,t0:a},b).sus;
+  if(Math.abs(susSeg-susSig)<=60000)P('ok',`Tiempo suspendido: eventos ${fdur(susSeg)} = seguimiento ${fdur(susSig)}`);
+  else P('warn',`Tiempo suspendido no coincide: eventos ${fdur(susSeg)} · seguimiento ${fdur(susSig)} (diferencia ${fdur(Math.abs(susSeg-susSig))}).`);
+  if(Math.abs(ev.t0-a)>60000)P('warn',`La hora de inicio (${fdt(ini)}) difiere de la afectación del seguimiento (${fdt(ev.t0)}).`);
+ }
+ if(r.no>0&&!(cs.razon||'').trim())P('warn','Hay tiempo no imputable: falta la razón de tiempo no imputable.');
+ return it;
+}
+function cuadroModal(t,mode,cb){
+ const ev=t.ev||{},solo=mode==='solo',libre=mode==='libre';
+ const ks=(solo||libre)?[]:T.filter(k=>k.parent===t.id&&!k.del&&k.st!=='Resuelto');
+ const cs={...(ev.cierre||{})};
+ cs.ticket=cs.ticket||t.id||'';
+ if(!cs.lat&&!cs.lon&&cs.lugar){const m=String(cs.lugar).split(',');cs.lat=(m[0]||'').trim();cs.lon=(m[1]||'').trim()}
+ const segs=(cs.segs||[]).map(x=>({...x}));
+ let ini=ev.acc||(ev.t0?isoLocal(ev.t0):''),fin=ev.endAt?isoLocal(ev.endAt):nowLocal();
+ const g=i=>document.getElementById(i);
+ const opts=(arr,v)=>`<option value="">Seleccionar…</option>${arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}`;
+ const brigOpts=()=>{const a=[...BRIGS];if(cs.brig&&!a.includes(cs.brig))a.push(cs.brig);return opts(a,cs.brig)+'<option value="__otro">Otra…</option>'};
+ const pr=CIERRE[cs.elem]?CIERRE[cs.elem].prim:[],sc=secOf(cs.elem,cs.prim);
+ const hasSusp=(ev.avs||[]).some(a=>a.who==='Suspensión de tiempos');
+ open(`<div class="mh"><h3>🧾 Cuadro de cierre</h3><p class="sub2">${libre?'Cuadro independiente: no cierra ni modifica ningún ticket.':(solo?'Completa o corrige el cuadro de cierre.':'Al guardarlo el evento pasa a Resueltos.')}</p></div>
+ <div class="mb"><div class="tg"><div id="ccw">
+ <label for="cc-tk" style="margin-top:6px">Ticket</label><input id="cc-tk" value="${esc(cs.ticket)}" placeholder="Número de ticket">
+ <div class="sech">⏱ Tiempos</div>
+ <div class="fg2"><div><label for="cc-ini">Hora inicio de la incidencia</label><input id="cc-ini" data-pk readonly style="cursor:pointer" placeholder="Seleccionar fecha y hora"></div><div><label for="cc-fin">Hora fin de la incidencia</label><input id="cc-fin" ${solo?'disabled':'data-pk readonly style="cursor:pointer" placeholder="Seleccionar fecha y hora"'}></div></div>
+ <div class="ccs" id="cc-tm"></div>
+ <label>TM · Hora inicio / fin · Responsable / motivo</label>
+ <div id="cc-segs"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost" id="cc-add">+ Agregar Eventos</button>${hasSusp?'<button type="button" class="btn ghost" id="cc-fill">Rellenar desde el seguimiento</button>':''}</div>
+ <div class="sech">🔍 Causa de la falla</div>
+ <label for="cc-elem">Elemento afectado</label><select id="cc-elem">${opts(Object.keys(CIERRE),cs.elem)}</select>
+ <label for="cc-prim">Causa primaria</label><select id="cc-prim" ${pr.length?'':'disabled'}>${opts(pr,cs.prim)}</select>
+ <label for="cc-sec">Causa secundaria</label><select id="cc-sec" ${sc.length?'':'disabled'}>${opts(sc,cs.sec)}</select>
+ <label for="cc-causa">Causa de la falla</label><input id="cc-causa" readonly placeholder="Se llena con Elemento / Causa primaria / Causa secundaria">
+ <label for="cc-sol">Solución</label><textarea id="cc-sol" placeholder="Describe la solución del evento…" style="min-height:80px">${esc(cs.sol||'')}</textarea>
+ <label for="cc-razon">Razón de tiempo no imputable</label><textarea id="cc-razon" placeholder="Solo si hay tiempo no imputable…" style="min-height:60px">${esc(cs.razon||'')}</textarea>
+ <label>Lugar del daño (Coordenadas)</label>
+ <div class="fg2"><div><label for="cc-lat" style="margin-top:0">Latitud</label><input id="cc-lat" inputmode="decimal" value="${esc(cs.lat||'')}" placeholder="-2.1894"></div><div><label for="cc-lon" style="margin-top:0">Longitud</label><input id="cc-lon" inputmode="decimal" value="${esc(cs.lon||'')}" placeholder="-79.8891"></div></div>
+ <label for="cc-brig">Brigada</label><select id="cc-brig">${brigOpts()}</select>
+ <label for="cc-amb">Ámbito de la falla</label><select id="cc-amb">${opts(AMBITOS,cs.amb)}</select>
+ ${ks.length?`<small style="color:var(--mut);display:block;margin-top:12px">También se cerrarán ${ks.length} ${ks.length===1?'ticket secundario':'tickets secundarios'}: ${ks.map(k=>esc(k.id)).join(', ')}.</small>`:''}
+ </div><div><pre class="tpl" id="cc-pre"></pre><div class="ccv" id="cc-val"></div></div></div></div>
+ <div class="row mf"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="cc-ok">${(solo||libre)?'Guardar cuadro':'Guardar y marcar como resuelto'}</button></div>`,true,true);
+ const paint=()=>{
+  g('cc-ini').value=ini?fdt(ini):'';g('cc-fin').value=fin?fdt(fin):'';
+  g('cc-causa').value=[cs.elem,cs.prim,cs.sec].filter(Boolean).join(' / ');
+  const r=calcCierre(ini,fin,segs),row=(l,v,c)=>`<span class="${c||''}">${l}</span><span class="${c||''}" style="text-align:right;font-variant-numeric:tabular-nums">${v}</span>`;
+  g('cc-tm').innerHTML=r?row('Tiempo total de la falla',fdur(r.tot),'h')+row('Tiempo imputable a Cliente',fdur(r.cli),'g')+row('Tiempo imputable a Otros',fdur(r.otr),'g')+row('Tiempo no imputable',fdur(r.no),'g h')+row('Tiempo imputable a Ufinet',fdur(r.ufi),'b')+row('Tiempo total imputable',fdur(r.imp),'b h'):'<span class="w">Elige la hora de inicio y de fin para calcular los tiempos.</span>';
+  const c2={...cs,segs,lugar:coordTxt(cs)};
+  g('cc-pre').textContent=['CUADRO DE CIERRE - NO COMPUTA SLA',...cuadroLines(c2,ini,fin,'*',t.id)].join('\n');
+  const v=valCierre(ev,ini,fin,segs,cs),er=v.filter(x=>x.lv==='err').length,wr=v.filter(x=>x.lv==='warn').length;
+  g('cc-val').innerHTML=`<div class="ccvh ${er?'err':wr?'warn':'ok'}">${er?'❌ Hay errores en los tiempos':wr?'⚠️ Revisa '+wr+(wr===1?' observación':' observaciones'):'✅ Los tiempos cuadran'}</div>${v.map(x=>`<div class="ccvi"><span>${x.lv==='ok'?'✅':x.lv==='warn'?'⚠️':'❌'}</span><span>${esc(x.x)}</span></div>`).join('')}`;
+ };
+ const drawSegs=()=>{
+  g('cc-segs').innerHTML=segs.length?segs.map((s,i)=>`<div class="seg" data-i="${i}"><div><label>Estado</label><select data-sf="est">${opts(CIERRE_EST,s.est)}</select></div><div><label>Responsable</label><select data-sf="resp">${opts(CIERRE_RESP,s.resp)}</select></div><div><label>Inicio</label><input data-sf="ini" data-pk readonly value="${s.ini?esc(fdt(s.ini)):''}" placeholder="Fecha y hora" style="cursor:pointer"></div><div><label>Fin</label><input data-sf="fin" data-pk readonly value="${s.fin?esc(fdt(s.fin)):''}" placeholder="Fecha y hora" style="cursor:pointer"></div><div class="segm"><label>Motivo</label><input data-sf="mot" value="${esc(s.mot||'')}" placeholder="Motivo"></div><button type="button" class="chip" data-rm="${i}" style="color:var(--bad)">Quitar evento</button></div>`).join(''):'<div class="empty" style="padding:14px;font-size:13px">Sin eventos. Agrega uno para marcar tiempo de Cliente u Otros.</div>';
+ };
+ const sg=g('cc-segs');
+ sg.addEventListener('change',e=>{const el=e.target,box=el.closest('.seg');if(box&&(el.dataset.sf==='est'||el.dataset.sf==='resp')){segs[+box.dataset.i][el.dataset.sf]=el.value;el.style.borderColor='';paint()}});
+ sg.addEventListener('input',e=>{const el=e.target;if(el.dataset.sf==='mot'){segs[+el.closest('.seg').dataset.i].mot=el.value;paint()}});
+ sg.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){segs.splice(+rm.dataset.rm,1);drawSegs();paint();return}
+  const pkEl=e.target.closest('[data-pk]');if(pkEl){const i=+pkEl.closest('.seg').dataset.i,f=pkEl.dataset.sf;pickDT({title:f==='ini'?'Inicio del evento':'Fin del evento',value:segs[i][f]||'',cb:v=>{segs[i][f]=v;drawSegs();paint()}})}
+ });
+ g('cc-add').onclick=()=>{const last=segs[segs.length-1];segs.push({est:'',resp:'',ini:last&&last.fin?last.fin:(ini||''),fin:'',mot:''});drawSegs();paint()};
+ const fl=g('cc-fill');if(fl)fl.onclick=()=>{const add=suspSegs(ev.avs,fin);add.forEach(x=>segs.push(x));drawSegs();paint();toast(add.length?add.length+(add.length===1?' evento agregado':' eventos agregados')+' desde el seguimiento. Elige el responsable de cada uno.':'No hay suspensiones en el seguimiento')};
+ const mark=id=>{const e=g(id);if(e)e.style.borderColor='var(--bad)'};
+ wireCierre(cs);['elem','prim','sec'].forEach(k=>g('cc-'+k).addEventListener('change',paint));
+ g('cc-tk').oninput=()=>{cs.ticket=g('cc-tk').value;g('cc-tk').style.borderColor='';paint()};
+ g('cc-amb').onchange=()=>{cs.amb=g('cc-amb').value;g('cc-amb').style.borderColor='';paint()};
+ g('cc-sol').oninput=()=>{cs.sol=g('cc-sol').value;g('cc-sol').style.borderColor='';paint()};
+ g('cc-razon').oninput=()=>{cs.razon=g('cc-razon').value;paint()};
+ const coord=k=>{g('cc-'+k).oninput=()=>{
+  let v=g('cc-'+k).value;
+  const m=v.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if(m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180){cs.lat=m[1];cs.lon=m[2];g('cc-lat').value=m[1];g('cc-lon').value=m[2]}
+  else cs[k]=v.trim();
+  g('cc-lat').style.borderColor='';g('cc-lon').style.borderColor='';paint();
+ }};
+ coord('lat');coord('lon');
+ g('cc-brig').onchange=()=>{
+  const b=g('cc-brig');
+  if(b.value==='__otro'){b.value=cs.brig||'';ask({title:'Nueva brigada',sub:'Escribe el nombre de la brigada. Quedará guardada para próximos cierres.',label:'Brigada',ph:'Ej. Brigada Guayaquil 1',ok:'Agregar',cancel:true,cb:n=>{if(!BRIGS.includes(n)){BRIGS.push(n);try{localStorage.setItem('netops-brigs',JSON.stringify(BRIGS))}catch(e){}}cs.brig=n;b.innerHTML=brigOpts();b.value=n;b.style.borderColor='';paint()}});return}
+  cs.brig=b.value;b.style.borderColor='';paint();
+ };
+ const pk=key=>pickDT({title:key==='ini'?'Hora de inicio de la incidencia':'Hora de fin de la incidencia',value:key==='ini'?ini:fin,cb:v=>{if(key==='ini')ini=v;else fin=v;paint()}});
+ g('cc-ini').onclick=()=>pk('ini');g('cc-ini').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pk('ini')}};
+ if(!solo){g('cc-fin').onclick=()=>pk('fin');g('cc-fin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pk('fin')}}}
+ g('cc-ok').onclick=()=>{
+  if(!(cs.ticket||'').trim()){mark('cc-tk');toast('Escribe el número de ticket');return}
+  const num=x=>x===''||x==null||!isNaN(parseFloat(String(x).replace(',','.')));
+  const la=parseFloat(String(cs.lat||'').replace(',','.')),lo=parseFloat(String(cs.lon||'').replace(',','.'));
+  if((cs.lat&&(!num(cs.lat)||Math.abs(la)>90))||(cs.lon&&(!num(cs.lon)||Math.abs(lo)>180))){if(cs.lat&&(!num(cs.lat)||Math.abs(la)>90))mark('cc-lat');if(cs.lon&&(!num(cs.lon)||Math.abs(lo)>180))mark('cc-lon');toast('Latitud (-90 a 90) o longitud (-180 a 180) no válidas');return}
+  if(!libre){
+   const need=[['brig','cc-brig'],['amb','cc-amb'],['elem','cc-elem'],['prim','cc-prim'],['sec','cc-sec'],['sol','cc-sol']].filter(([k])=>!(cs[k]||'').toString().trim());
+   if(need.length){need.forEach(([k,id])=>mark(id));toast('Completa Causa de la falla (elemento y causas), Solución, Brigada y Ámbito');return}
+  }
+  for(const s of segs){if(!s.est||!s.resp||!s.ini||!s.fin){toast('Completa Estado, Responsable, Inicio y Fin de cada evento');return}if(Date.parse(s.fin)<=Date.parse(s.ini)){toast('El fin de un evento debe ser después de su inicio');return}}
+  const mf=Date.parse(fin),mi=ini?Date.parse(ini):null;
+  if(mi!==null&&!isNaN(mf)&&mf<mi){toast('El cierre no puede ser antes del inicio');return}
+  if(!solo&&!libre&&ev.suspSince&&mf<ev.suspSince){toast('El cierre no puede ser antes de la suspensión ('+fdt(ev.suspSince)+')');return}
+  const t0=mi!==null?mi:ev.t0,tm=t0&&!isNaN(mf)?evTimesAt({...ev,t0},mf):null;
+  cb(fin,tm,{...cs,sol:(cs.sol||'').trim(),lugar:coordTxt(cs),segs:segs.map(x=>({...x}))},ini);
+ };
+ drawSegs();paint();
+}
+function ccFromSeg(t){
+ const e=t.ev,base={...(e.cierre||{})};
+ const fin=e.endAt?isoLocal(e.endAt):nowLocal();
+ const segs=(base.segs&&base.segs.length)?base.segs.map(x=>({...x})):suspSegs(e.avs,fin);
+ ccEdit(null,{id:t.id,ev:{...e,cierre:{...base,ticket:t.id,segs}}});
+}
+function ccEdit(doc,pseudo){
+ const ev=doc?{acc:doc.ini,endAt:doc.fin?Date.parse(doc.fin):undefined,cierre:doc.cierre,avs:doc.avs||[]}:(pseudo?pseudo.ev:{cierre:{}});
+ cuadroModal({id:doc?doc.ticket:(pseudo?pseudo.id:''),ev},'libre',(fin,tm,ci,ini)=>{
+  const avs=(doc?doc.avs:(pseudo&&pseudo.ev.avs?pseudo.ev.avs.filter(a=>a.who==='Suspensión de tiempos'||a.who==='Reanudación de tiempos'):[]))||[];
+  const d=doc||{id:'cc'+Date.now().toString(36),created:Date.now()};
+  Object.assign(d,{ticket:ci.ticket||'',ini,fin,cierre:ci,avs});
+  if(!doc)CC.push(d);
+  close();persist();render();toast('Cuadro de cierre guardado');
+ });
+}
+function ccPick(){
+ const L=T.filter(t=>t.ev&&!t.del);
+ open(`<h3>Desde plantilla de seguimiento</h3><p class="sub2">Elige el evento del que quieres armar el cuadro de cierre. No se cierra ni se modifica el evento.</p>
+ ${L.length?`<input id="cp-q" placeholder="Buscar por ticket o tramo…" autocomplete="off"><div class="shl" id="cp-l" style="margin-top:10px">${L.map(t=>`<button type="button" class="asr" style="border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%" data-cp="${esc(t.id)}" data-q="${esc((t.id+' '+(t.ev.tramo||t.site||'')).toLowerCase())}"><span class="tag" style="--c:${t.st==='Resuelto'?'#ef4444':'#22c55e'}">${t.st==='Resuelto'?'Finalizado':'Abierto'}</span><b>${esc(t.id)}</b><small>${esc(t.ev.tramo||t.site||'')}</small></button>`).join('')}</div>`:'<div class="empty">Todavía no hay plantillas de seguimiento guardadas.</div>'}
+ <div class="row"><button class="btn ghost" data-close>Cancelar</button></div>`);
+ const q=$('#cp-q');if(q){q.oninput=()=>{const v=q.value.toLowerCase().trim();document.querySelectorAll('#cp-l [data-cp]').forEach(b=>b.style.display=b.dataset.q.includes(v)?'':'none')};setTimeout(()=>q.focus(),60)}
+ document.querySelectorAll('#cp-l [data-cp]').forEach(b=>b.onclick=()=>{const t=T.find(x=>x.id===b.dataset.cp);if(t&&t.ev)ccFromSeg(t)});
+}
+function ccAct(x){
+ const [k,...r]=x.split(':'),id=r.join(':'),d=CC.find(y=>y.id===id);if(!d)return;
+ if(k==='ed')ccEdit(d);
+ else if(k==='cp')copyText(['CUADRO DE CIERRE - NO COMPUTA SLA',...cuadroLines(d.cierre,d.ini,d.fin,'*',d.ticket)].join('\n'),'Cuadro copiado');
+ else if(k==='rm'){open(`<h3>Eliminar cuadro</h3><p class="sub2">¿Seguro que quieres eliminar el cuadro del ticket ${esc(d.ticket||'')}? Esta acción no se puede deshacer.</p><div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="cc-del" style="background:var(--bad);box-shadow:none">Eliminar</button></div>`);$('#cc-del').onclick=()=>{CC=CC.filter(y=>y.id!==id);close();persist();render();toast('Cuadro eliminado')}}
+}
+function ccView(v){
+ $('#title').textContent='Cuadro de Cierre';$('#subtitle').textContent='Crea cuadros de cierre desde cero o desde una plantilla de seguimiento';
+ const R=CC.slice().sort((a,b)=>b.created-a.created);
+ v.innerHTML=`<div class="card"><div class="card-h" style="gap:10px"><h2>${R.length} ${R.length===1?'cuadro':'cuadros'}</h2><button class="btn" id="cc-new">+ Nuevo cuadro desde cero</button><button class="btn ghost" id="cc-seg">📋 Desde plantilla de seguimiento</button></div>${R.length?`<div class="scroll"><table><thead><tr><th>Ticket</th><th>Inicio</th><th>Fin</th><th>Tiempo total</th><th>Causa de la falla</th><th></th></tr></thead><tbody>${R.map(d=>{const r=calcCierre(d.ini,d.fin,d.cierre.segs),c=d.cierre;return `<tr><td><b>${esc(d.ticket||'—')}</b></td><td>${d.ini?fdt(d.ini):'—'}</td><td>${d.fin?fdt(d.fin):'—'}</td><td>${r?fdur(r.tot):'—'}</td><td>${esc([c.elem,c.prim,c.sec].filter(Boolean).join(' / ')||'—')}</td><td style="white-space:nowrap"><button class="chip" data-cca="ed:${esc(d.id)}">Editar</button> <button class="chip" data-cca="cp:${esc(d.id)}">Copiar</button> <button class="chip" data-cca="rm:${esc(d.id)}" style="color:var(--bad)">Eliminar</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Aún no hay cuadros de cierre. Crea uno desde cero o a partir de una plantilla de seguimiento.</div>'}</div>`;
+ $('#cc-new').onclick=()=>ccEdit(null);$('#cc-seg').onclick=ccPick;
+ v.querySelectorAll('[data-cca]').forEach(b=>b.onclick=()=>ccAct(b.dataset.cca));
+}
+function cerrarModal(t,cb,opts){
+ const ev=t.ev,ks=T.filter(k=>k.parent===t.id&&!k.del&&k.st!=='Resuelto');let at=nowLocal();const cs={...((ev&&ev.cierre)||{})};
  const draw=()=>{
   const ms=Date.parse(at),tm=ev&&ev.t0?evTimesAt(ev,ms):null;
-  open(`<h3>Cerrar seguimiento</h3><p class="sub2">${esc(t.id)} · elige a qué hora se cierra.</p>
+  open(`<h3>${opts&&opts.cierre?'Cuadro de cierre':'Cerrar seguimiento'}</h3><p class="sub2">${esc(t.id)} · elige a qué hora se cierra.</p>
   <label for="cl-at">Fecha y hora de cierre</label><input id="cl-at" data-pk readonly style="cursor:pointer" value="${esc(fdt(at))}">
   ${tm?`<div class="evtm" style="margin-top:14px"><span class="tmc"><i>Tiempo total desde la apertura</i><b>${fdur(tm.tot)}</b></span><span class="tmc"><i>Tiempo suspendido</i><b>${fdur(tm.sus)}</b></span><span class="tmc"><i>Tiempo en progreso</i><b>${fdur(tm.prog)}</b></span></div>`:''}
+  ${opts&&opts.cierre?cierreFields(cs):''}
   ${ks.length?`<small style="color:var(--mut);display:block;margin-top:12px">También se cerrarán ${ks.length} ${ks.length===1?'ticket secundario':'tickets secundarios'}: ${ks.map(k=>esc(k.id)).join(', ')}.</small>`:''}
-  <div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="cl-ok">Cerrar seguimiento</button></div>`);
+  <div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="cl-ok">${opts&&opts.cierre?'Guardar y marcar como resuelto':'Cerrar seguimiento'}</button></div>`);
   const f=$('#cl-at'),pk=()=>pickDT({title:'Fecha y hora de cierre del seguimiento',value:at,cb:v=>{at=v;draw()}});
   f.onclick=pk;f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pk()}};
+  if(opts&&opts.cierre)wireCierre(cs);
   $('#cl-ok').onclick=()=>{
    const m=Date.parse(at);
    if(ev&&ev.t0&&m<ev.t0){toast('El cierre no puede ser antes de la apertura ('+fdt(ev.t0)+')');return}
    if(ev&&ev.suspSince&&m<ev.suspSince){toast('El cierre no puede ser antes de la suspensión ('+fdt(ev.suspSince)+')');return}
-   cb(at,tm);
+   if(opts&&opts.cierre&&(!cs.elem||!cs.prim||!cs.sec)){toast('Completa Elemento afectado, Causa primaria y Causa secundaria');['elem','prim','sec'].forEach(k=>{const e=document.getElementById('cc-'+k);if(e&&!cs[k])e.style.borderColor='var(--bad)'});return}
+   cb(at,tm,opts&&opts.cierre?{...cs}:null);
   };
  };
  draw();
@@ -1276,7 +1842,7 @@ let PROVS=[];try{PROVS=JSON.parse(localStorage.getItem('netops-provs')||'[]')}ca
 const REDES=['CORTE IP','CORTE OTN','CORTE PACKET-LIGHT','PADTEC','CORTE IP & OTN','FIBRA OSCURA','ENLACE MONITOREO 72H'];
 const MAPT={'CORTE IP':'Corte','CORTE OTN':'OTN','CORTE PACKET-LIGHT':'Corte','PADTEC':'OTN','CORTE IP & OTN':'Corte','FIBRA OSCURA':'Fibra Oscura','ENLACE MONITOREO 72H':'Corte'};
 const newW=()=>({id:'',acc:'',motivo:'',sfecha:'',reanuda:'',tramo:'',eqs:[{n:'',h:'',p:''}],red:'',onnet:'No',prov:'UFINET',pais:'ECUADOR',cap:'',impacto:'',cdOn:false,cdTk:'',foOn:false,foTk:'',diag:'',acc2:'',noetr:false,etrH:'',etrM:'',etr:null,t0:null,suspAcc:0,suspSince:null,endAt:null,avs:[],avEdit:null,who:'',avAt:'',avTxt:''});
-function persist(){try{localStorage.setItem('netops-T',JSON.stringify(T));localStorage.setItem('netops-EV',EV||'')}catch(e){}}
+function persist(){try{localStorage.setItem('netops-T',JSON.stringify(T));localStorage.setItem('netops-EV',EV||'');localStorage.setItem('netops-cc',JSON.stringify(CC))}catch(e){}}
 function tplOf(t){return t.parent&&!t.o?tplSeg({...dataOf(t),ticket:t.id,master:t.parent}):(t.ev&&!t.d&&!t.el)?tplEvento(t.ev):(t.el||t.type==='Eléctrico')?tplElec(elOf(t)):(t.o||t.type==='OTN'||t.type==='Fibra Oscura')?tplOtn(otnOf(t)):tplCorte({...dataOf(t),tp:t.type})}
 
 const MANW=['Validaciones Noc','Avance por TCE','Avance proveedor','Avance O&M'];
@@ -1313,7 +1879,7 @@ const stI=st=>({'En progreso':'🟢 En progreso','Suspendido':'🟡 Suspendido',
 function resueltoMsg(w){
  const tm=evTimesAt(w,w.endAt||Date.now())||{prog:0,sus:0,tot:0},bar='----------------------------------------';
  const cd=w.cdOn?tkList(w.cdTk).length:0,fo=w.foOn?tkList(w.foTk).length:0;
- return [`Ticket: ${w.id}`,`Estado: ${w.endAt?'🔴 Finalizado':stI((evTimes(w)||{}).st)}`,`Tramo: ${w.tramo}`,`Red afectada: ${w.red}`,`Fecha de afectación (GMT-5): ${fdt(w.acc)}`,`Fecha de resolución (GMT-5): ${w.endAt?fdt(w.endAt):''}`,bar,'TIEMPOS SLA (ACTUALIZADOS):',`Tiempo en progreso: ${fdur(tm.prog)}`,`Tiempo suspendido: ${fdur(tm.sus)}`,`Tiempo total transcurrido: ${fdur(tm.tot)}`,...(w.endAt?['⚠️ EVENTO RESUELTO ⚠️']:[]),bar,`Red Onnet: ${w.onnet}`,`Proveedor Offnet: ${w.prov}`,`País: ${w.pais}`,bar,'INFORMACIÓN ADICIONAL:',`• Tickets Caída Total: ${cd}`,`• Tickets Fibra Oscura: ${fo}`].join('\n');
+ return [`Ticket: ${w.id}`,`Estado: ${w.endAt?'🔴 Finalizado':stI((evTimes(w)||{}).st)}`,`Tramo: ${w.tramo}`,`Red afectada: ${w.red}`,`Fecha de afectación (GMT-5): ${fdt(w.acc)}`,`Fecha de resolución (GMT-5): ${w.endAt?fdt(w.endAt):''}`,bar,'TIEMPOS SLA (ACTUALIZADOS):',`Tiempo en progreso: ${fdur(tm.prog)}`,`Tiempo suspendido: ${fdur(tm.sus)}`,`Tiempo total transcurrido: ${fdur(tm.tot)}`,...(w.endAt?['⚠️ EVENTO RESUELTO ⚠️']:[]),bar,`Red Onnet: ${w.onnet}`,`Proveedor Offnet: ${w.prov}`,`País: ${w.pais}`,bar,'INFORMACIÓN ADICIONAL:',`• Tickets Caída Total: ${cd}`,`• Tickets Fibra Oscura: ${fo}`,...(hasCierre(w.cierre)?[bar,'CUADRO DE CIERRE:',...cuadroLines(w.cierre,w.acc,w.endAt,'•',w.id).filter(l=>!/^• (Ticket|Hora inicio|Hora fin)/.test(l))]:[])].join('\n');
 }
 function resueltoModal(w){
  const txt=resueltoMsg(w);
@@ -1324,7 +1890,7 @@ const fhm=ms=>{const t=new Date(ms),p=n=>String(n).padStart(2,'0');return `${p(t
 function tplEvento(w){
  const L=['SEGUIMIENTO TORRE DE CONTROL','---------DATOS GENERALES--------',`* ID Ticket: ${w.id}`,`* Fecha y hora de afectación (GMT-5): ${fdt(w.acc)}`,`* Estado del seguimiento: ${stI(evTimes(w)?evTimes(w).st:'')}`,`* Tiempo en progreso: ${fdur(evTimes(w)?evTimes(w).prog:0)}`,`* Tiempo suspendido: ${fdur(evTimes(w)?evTimes(w).sus:0)}`,`* Tiempo total transcurrido: ${fdur(evTimes(w)?evTimes(w).tot:0)}`,`* Tramo afectado: ${w.tramo}`,''];
  w.eqs.forEach(q=>L.push(`* Nodo: ${q.n||''}`,`* Hostname: ${q.h}`,`* Puerto: ${q.p}`,''));
- L.push(`* Red afectada: ${w.red}`,`* Red Onnet: ${w.onnet}`,`* Proveedor Offline: ${w.prov}`,`* País de falla: ${w.pais}`,'','--------IMPACTO--------',`* Impacto: ${w.impacto||''}`,`* Capacidad afectada: ${w.cap?w.cap+'G':''}`,...tkLines(w,'cd','Ticket caída total'),...tkLines(w,'fo','Ticket fibra oscura'),'','----------DIAGNÓSTICO-------------',`* Diagnóstico: ${w.diag}`,`* Acciones adicionales: ${w.acc2}`,`* ETR estimado: ${w.noetr?'Sin ETR definido':(w.etr?`${+w.etrH||0} h ${+w.etrM||0} min ( inicio ${fhm(w.etr.start)} hasta ${fdt(w.etr.end)} )`:'')}`,'','--------AVANCES Y COMENTARIOS--------');
+ L.push(`* Red afectada: ${w.red}`,`* Red Onnet: ${w.onnet}`,`* Proveedor Offline: ${w.prov}`,`* País de falla: ${w.pais}`,'','--------IMPACTO--------',`* Impacto: ${w.impacto||''}`,`* Capacidad afectada: ${w.cap?w.cap+'G':''}`,...tkLines(w,'cd','Ticket caída total'),...tkLines(w,'fo','Ticket fibra oscura'),'','----------DIAGNÓSTICO-------------',`* Diagnóstico: ${w.diag}`,`* Acciones adicionales: ${w.acc2}`,`* ETR estimado: ${w.noetr?'Sin ETR definido':(w.etr?`${+w.etrH||0} h ${+w.etrM||0} min ( inicio ${fhm(w.etr.start)} hasta ${fdt(w.etr.end)} )`:'')}`,...cierreLines(w),'','--------AVANCES Y COMENTARIOS--------');
  avSorted(w.avs).filter(a=>!a.who.startsWith('Inicio de tiempos')).forEach(a=>L.push(`[${fdt(a.at)}] ${a.who}${a.txt?': '+a.txt:''}`));
  return L.join('\n');
 }
@@ -1389,6 +1955,10 @@ function parseEvento(txt){
  const lines=txt.split('\n');
  const tk=(c,l)=>{const i=lines.findIndex(x=>x.startsWith('* '+l+':'));if(i<0)return;w[c+'On']=true;const t=[];for(let j=i+1;j<lines.length;j++){const m=lines[j].match(/^\s+-\s+(.+)$/);if(!m)break;t.push(m[1].trim())}w[c+'Tk']=t.join('\n')};
  tk('cd','Ticket caída total');tk('fo','Ticket fibra oscura');
+ const cb0=g(/\* Brigada:[ \t]*(.*)/),ca0=g(/\* Ámbito de la falla:[ \t]*(.*)/),cc0=g(/\* Causa de la falla:[ \t]*(.*)/),cs0=g(/\* Solución(?: del evento)?:[ \t]*(.*)/),cz0=g(/\* Razón de tiempo no imputable:[ \t]*(.*)/),cl0=g(/\* Lugar del daño \(Coordenadas\):[ \t]*(.*)/);
+ const ce=g(/\* Elemento afectado:[ \t]*(.*)/),cp=g(/\* Causa primaria:[ \t]*(.*)/),cq=g(/\* Causa secundaria:[ \t]*(.*)/);
+ const sgs=[];{const lns=txt.split('\n'),k=lns.findIndex(x=>x.startsWith('TM | HORA INICIO'));const toIso=z=>{const m=(z||'').match(/(\d{1,2}):(\d{2})\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return '';const p2=n=>String(n).padStart(2,'0');return `${m[5]}-${p2(m[4])}-${p2(m[3])}T${p2(m[1])}:${m[2]}`};if(k>=0)for(let j=k+1;j<lns.length;j++){const m=lns[j].match(/^\s+-\s+(.*?)\s*\|\s*([^|→]*?)\s*→\s*([^|]*?)\s*\|\s*([^/\n]*?)(?:\s*\/\s*(.*))?$/);if(!m)break;sgs.push({est:m[1],ini:toIso(m[2]),fin:toIso(m[3]),resp:(m[4]||'').trim(),mot:m[5]||''})}}
+ if(cb0||ca0||cc0||cs0||cz0||cl0||ce||cp||cq||sgs.length){const pc=cc0?parseCausa(cc0):{elem:ce,prim:cp,sec:cq};w.cierre={brig:cb0,amb:ca0,elem:pc.elem||'',prim:pc.prim||'',sec:pc.sec||'',sol:cs0,razon:cz0,lugar:cl0,lat:(cl0.split(',')[0]||'').trim(),lon:(cl0.split(',')[1]||'').trim(),segs:sgs}}
  const etr=g(/\* ETR(?: estimado)?:[ \t]*(.*)/);
  if(/sin etr/i.test(etr))w.noetr=true;
  else{const m=etr.match(/(\d+)\s*h\s*(\d+)\s*min/i);if(m){w.etrH=m[1];w.etrM=m[2];const end=Date.parse(iso(etr.split('hasta')[1]||''));if(end){let st=end-(+m[1]*60+ +m[2])*6e4;const mi=etr.match(/inicio\s+(\d{1,2}):(\d{2})\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(mi){const sv=new Date(+mi[5],+mi[4]-1,+mi[3],+mi[1],+mi[2]).getTime();if(sv){st=sv;w.etrS=sv}}w.etr={end,start:st}}}}
@@ -1457,7 +2027,7 @@ function evtView(v){
  const TK=(c,l)=>`<label class="ck"><input type="checkbox" data-k="${c}On" ${W[c+'On']?'checked':''}>${l}</label><div id="box-${c}" style="${W[c+'On']?'':'display:none'}"><textarea id="e-${c}Tk" data-k="${c}Tk" placeholder="Un ticket por línea. Puedes pegar el ticket con su descripción. Ej. TIK-20188018-J5S0  CORTE DE TRAMO …" style="min-height:64px">${esc(W[c+'Tk'])}</textarea><div class="tkh"><b id="cnt-${c}"></b><div id="chips-${c}" class="tkcs"></div></div></div>`;
  const S=(k,l,o)=>`<div><label for="e-${k}">${l}</label><select id="e-${k}" data-k="${k}"><option value="">Seleccionar</option>${o.map(x=>`<option ${x===W[k]?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
  const WH=[['Validaciones Noc','#ec4899'],['Avance por TCE','#3b82f6'],['Avance proveedor','#8b5cf6'],['Avance O&M','#10b5a4']];
- v.innerHTML=`${LK?'<div class="lockb"><span>🔒 Este seguimiento está resuelto: la plantilla está bloqueada. Reabre el ticket para editarla.</span><button class="btn" id="ev-reo">Reabrir ticket</button></div>':''}<div class="card abar"><div class="card-h" style="gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;flex:1"><button class="btn" id="ev-save">💾 Guardar Ticket</button><button class="btn ghost" id="ev-new">➕ Nuevo Ticket</button><button class="btn ghost" id="ev-del" style="color:var(--bad)">🗑️ Eliminar Ticket</button><button class="btn ghost" id="ev-ok" style="color:var(--ok)">✅ Marcar como resuelto</button><button class="btn ghost" id="ev-rs">⚠️ Evento resuelto</button>${t?'<button class="btn ghost" id="ev-av">💬 Agregar avance ↓</button>':''}<button class="btn ghost" id="ev-sum">📄 Resumen del evento</button></div>${t?`<span class="tag" style="--c:${TYPES[t.type]||'#3b82f6'}">${esc(t.type)}</span> ${(()=>{const e=evTimes(W),c=e?(e.st==='Suspendido'?'#f59e0b':e.st==='Resuelto'?'#ef4444':'#22c55e'):ST[t.st];return `<span class="tag" style="--c:${c}">${e?(e.st==='Resuelto'?'Finalizado':e.st):t.st}</span>`})()}`:'<span class="tag" style="--c:#6b7893">Sin guardar</span>'}</div></div>
+ v.innerHTML=`${LK?'<div class="lockb"><span>🔒 Este seguimiento está resuelto: la plantilla está bloqueada. Reabre el ticket para editarla.</span><button class="btn" id="ev-reo">Reabrir ticket</button></div>':''}<div class="card abar"><div class="card-h" style="gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;flex:1"><button class="btn" id="ev-save">💾 Guardar Ticket</button><button class="btn ghost" id="ev-new">➕ Nuevo Ticket</button><button class="btn ghost" id="ev-del" style="color:var(--bad)">🗑️ Eliminar Ticket</button><button class="btn ghost" id="ev-ok" style="color:var(--ok)">✅ Marcar como resuelto</button><button class="btn ghost" id="ev-rs">⚠️ Evento resuelto</button><button class="btn ghost" id="ev-cc">🧾 Cuadro de Cierre</button>${t?'<button class="btn ghost" id="ev-av">💬 Agregar avance ↓</button>':''}<button class="btn ghost" id="ev-sum">📄 Resumen del evento</button></div>${t?`<span class="tag" style="--c:${TYPES[t.type]||'#3b82f6'}">${esc(t.type)}</span> ${(()=>{const e=evTimes(W),c=e?(e.st==='Suspendido'?'#f59e0b':e.st==='Resuelto'?'#ef4444':'#22c55e'):ST[t.st];return `<span class="tag" style="--c:${c}">${e?(e.st==='Resuelto'?'Finalizado':e.st):t.st}</span>`})()}`:'<span class="tag" style="--c:#6b7893">Sin guardar</span>'}</div></div>
  <div class="tg" style="margin-top:18px"><div class="card" id="evw" style="padding:6px 20px 24px">
  <label for="ev-open">Abrir ticket existente</label><select id="ev-open"><option value="">— Ticket nuevo —</option>${LV().filter(x=>!x.parent).map(x=>`<option value="${esc(x.id)}" ${x.id===EV?'selected':''}>${esc(x.type)} · ${esc(x.id)} · ${esc(x.site)}</option>`).join('')}</select>
  <div class="sech">📋 Datos del evento</div>
@@ -1491,7 +2061,7 @@ function evtView(v){
  </div><div style="position:sticky;top:0"><pre class="tpl" id="tpl" data-ev style="position:static;max-height:68vh;overflow:auto"></pre><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="e-copy">📋 Copiar plantilla</button><button class="btn ghost" id="e-paste">📥 Pegar plantilla</button></div></div></div>`;
 
  {const ew=document.getElementById('evw');if(ew&&_keep)ew.scrollTop=_keep;if(_vk)v.scrollTop=_vk}
- if(LK){const okIds=new Set(['e-copy','ev-new','ev-sum','ev-open','ev-del','ev-reo','ev-rs']);v.querySelectorAll('input,select,textarea,button').forEach(el=>{if(!okIds.has(el.id)&&!el.classList.contains('asr'))el.disabled=true});const rb=$('#ev-reo');if(rb)rb.onclick=()=>{const x=T.find(y=>y.id===EV);if(!x)return;x.st='Abierto';delete x.closedAt;if(x.ev&&x.ev.endAt){x.ev.t0+=Date.now()-x.ev.endAt;x.ev.endAt=null}W=null;buildNav();render();toast(x.id+' reabierto')}}
+ if(LK){const okIds=new Set(['e-copy','ev-new','ev-sum','ev-open','ev-del','ev-reo','ev-rs','ev-cc']);v.querySelectorAll('input,select,textarea,button').forEach(el=>{if(!okIds.has(el.id)&&!el.classList.contains('asr'))el.disabled=true});const rb=$('#ev-reo');if(rb)rb.onclick=()=>{const x=T.find(y=>y.id===EV);if(!x)return;x.st='Abierto';delete x.closedAt;if(x.ev&&x.ev.endAt){x.ev.t0+=Date.now()-x.ev.endAt;x.ev.endAt=null}W=null;buildNav();render();toast(x.id+' reabierto')}}
  const upd=()=>{$('#tpl').textContent=tplEvento(W);saveWD()};upd();etrPaint();tkPaint('cd');tkPaint('fo');evTmPaint();
  const root=$('#evw');
  const onIn=e=>{
@@ -1568,17 +2138,23 @@ function evtView(v){
   $('#rs-pre').textContent=txt;$('#rs-cp').onclick=()=>copyText(txt,'Resumen copiado');
  };
  $('#ev-save').onclick=()=>{if(saveEv()){render();toast('Ticket '+EV+' guardado')}};
- const cerrar=after=>{
+ const cerrar=(after,cc)=>{
   if(!(W.id||'').trim()){const e=$('#e-id');e.style.borderColor='var(--bad)';e.focus();toast('Escribe el ID Ticket');return}
-  cerrarModal({id:W.id.trim(),ev:W},(at,tm)=>{
+  const go=(at,tm,ci,ini)=>{
+   if(ci)W.cierre=ci;
+   if(ini&&ini!==W.acc){W.acc=ini;W.t0=Date.parse(ini);W.avs.push({who:'Afectación modificada',at:ini,txt:''})}
    const was=W.etr;W.etr=null;
    if(!saveEv()){W.etr=was;return}
    const x=T.find(y=>y.id===EV),n=resolverTicket(x,at,tm);W=null;close();buildNav();render();toast(x.id+' resuelto'+(n?' junto con '+n+(n===1?' secundario':' secundarios'):'')+': ahora está en Resueltos');
    if(after)after(x);
-  });
+  };
+  if(cc)cuadroModal({id:W.id.trim(),ev:W},'cerrar',go);else cerrarModal({id:W.id.trim(),ev:W},go);
  };
  $('#ev-ok').onclick=()=>cerrar();
  $('#ev-rs').onclick=()=>{if((W.id||'').trim()&&W.endAt){resueltoModal(W);return}cerrar(x=>resueltoModal(x.ev))};
+ $('#ev-cc').onclick=()=>{
+  if((W.id||'').trim()&&W.endAt){const x=T.find(y=>y.id===EV);if(x&&x.ev)cuadroModal({id:x.id,ev:x.ev},'solo',(at,tm,ci,ini)=>{x.ev.cierre=ci;if(ini&&ini!==x.ev.acc){x.ev.acc=ini;x.ev.t0=Date.parse(ini)}close();W=null;buildNav();render();toast('Cuadro de cierre guardado')});return}
+  cerrar(null,true)};
  $('#ev-del').onclick=()=>{
   if(!t){toast('Selecciona un ticket para eliminar');return}
   open(`<h3>Eliminar ticket</h3><p class="sub2">¿Seguro que quieres eliminar ${esc(t.id)}? Podrás restaurarlo desde Eliminados.</p><div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="dl" style="background:var(--bad);box-shadow:none">Eliminar</button></div>`);

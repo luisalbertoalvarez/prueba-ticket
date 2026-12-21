@@ -300,6 +300,49 @@ tr.kid td:first-child{padding-left:34px;box-shadow:inset 3px 0 0 #8b5cf6}
 .ccvh.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .ccvh.err{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .ccvi{display:flex;gap:10px;padding:8px 14px;border-top:1px solid var(--line);line-height:1.4}
+.asr .hd{color:var(--mut);font-size:12px;white-space:nowrap;margin-left:auto}
+.cco{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.ccoh{padding:10px 14px;font-weight:800;border-bottom:1px solid var(--line)}
+.ccog{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px}
+.ccog>div{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 4px}
+.ccog b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.ccog i{font-style:normal;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ccot{padding:0 14px 12px;color:var(--mut);font-size:12px}
+.modal.cc3{max-width:min(1360px,96vw)}
+.modal.cc3 .tg{grid-template-columns:1.1fr 1fr .85fr}
+@media (max-width:1180px){.modal.cc3>.mb{overflow:auto}.modal.cc3 .tg{grid-template-columns:1fr 1fr}.modal.cc3 .tg>div{max-height:none;overflow:visible}.modal.cc3 .tg>div:nth-child(3){grid-column:1/-1}}
+@media (max-width:760px){.modal.cc3 .tg{grid-template-columns:1fr}}
+.view.wdv{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
+.view.wdv>.wd-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.wd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.wd-sep{width:1px;height:24px;background:var(--line)}
+.wd-tools{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wdhint,.wd-hint{color:var(--mut);font-size:12.5px}
+.wd-hint{padding:8px 16px;border-bottom:1px solid var(--line)}
+.wd-wrap{flex:1 1 auto;min-height:0;overflow:auto;background:var(--bg)}
+.wd-sizer{position:relative;margin:18px auto}
+.wd-page{position:absolute;left:0;top:0;z-index:0;width:1100px;min-height:1500px;transform-origin:0 0;background:#fff;color:#111;box-shadow:0 6px 30px rgba(20,33,61,.18);border-radius:4px}
+.wdi{position:absolute;touch-action:none}
+.wdi:hover{outline:1px dashed var(--acc)}
+.wdi.sel{outline:2px solid var(--acc)}
+.wdm{cursor:move}
+.wdm img{width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.wdc{min-height:1.5em;padding:4px 6px;outline:none;white-space:pre-wrap;word-break:break-word;line-height:1.35;font-family:Arial,Helvetica,sans-serif}
+.wdt:hover .wdc,.wdt.sel .wdc{background:rgba(16,181,164,.07)}
+.wdh{position:absolute;left:-2px;top:-22px;background:var(--acc);color:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px 6px 0 0;cursor:grab;display:none;white-space:nowrap;user-select:none;transform:scale(calc(1 / var(--z,1)));transform-origin:left bottom}
+.wdi:hover .wdh,.wdi.sel .wdh{display:block}
+.wdr{position:absolute;transform:scale(calc(1 / var(--z,1)));width:13px;height:13px;background:var(--acc);border:2px solid #fff;border-radius:4px;display:none;z-index:3}
+.wdr.nw{left:-7px;top:-7px;cursor:nwse-resize}
+.wdr.n{left:50%;top:-7px;margin-left:-7px;cursor:ns-resize}
+.wdr.ne{right:-7px;top:-7px;cursor:nesw-resize}
+.wdr.e{right:-7px;top:50%;margin-top:-7px;cursor:ew-resize}
+.wdr.se{right:-7px;bottom:-7px;cursor:nwse-resize}
+.wdr.s{left:50%;bottom:-7px;margin-left:-7px;cursor:ns-resize}
+.wdr.sw{left:-7px;bottom:-7px;cursor:nesw-resize}
+.wdr.w{left:-7px;top:50%;margin-top:-7px;cursor:ew-resize}
+.wdi.sel .wdr{display:block}
+.hsh{position:sticky;top:0;z-index:1;background:var(--surface);padding:8px 14px;font-size:12.5px;font-weight:800;color:var(--acc2);border-bottom:1px solid var(--line)}
+.hsh span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-left:8px;color:var(--mut);font-weight:700}
 @media (max-width:860px){
  .side{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}
  .side.show{transform:none}
@@ -353,6 +396,7 @@ const MENU=[
  {id:'seg',label:'Seguimiento',icon:'seg'},
  {id:'evt',label:'Plantilla de Seguimiento',icon:'doc'},
  {id:'cc',label:'Cuadro de Cierre',icon:'doc'},
+ {id:'word',label:'Word',icon:'doc'},
  {id:'esc',label:'Escalamiento',icon:'esc',sub:Object.keys(TYPES)},
  {id:'res',label:'Resueltos',icon:'ok'},
  {id:'del',label:'Eliminados',icon:'trash'},
@@ -423,8 +467,8 @@ function rows(list){
 function render(){
  const sb=$('#sumBtn');if(sb)sb.style.display=cur.startsWith('esc:')?'':'none';
  const hb=$('#shBtn');if(hb)hb.style.display=(cur==='seg'||cur.startsWith('esc:'))?'':'none';
- const v=$('#view');v.classList.toggle('evtv',cur==='evt');const isEsc=cur.startsWith('esc:');const type=isEsc?cur.slice(4):null;
- $('#newBtn').style.display=(cur==='cfg'||cur==='help'||cur==='res'||cur==='del'||cur==='evt'||cur==='cc')?'none':'';$('#newBtn').textContent=({'esc:Corte':'+ Escalar corte','esc:N1':'+ Escalar N1','esc:Eléctrico':'+ Escalar eléctrico','esc:OTN':'+ Escalar OTN','esc:Fibra Oscura':'+ Escalar fibra oscura','esc:Proveedor Escalamiento':'+ Nueva plantilla de seguimiento'})[cur]||'+ Nuevo escalamiento';
+ const v=$('#view');v.classList.toggle('evtv',cur==='evt');v.classList.toggle('wdv',cur==='word');const isEsc=cur.startsWith('esc:');const type=isEsc?cur.slice(4):null;
+ $('#newBtn').style.display=(cur==='cfg'||cur==='help'||cur==='res'||cur==='del'||cur==='evt'||cur==='cc'||cur==='word')?'none':'';$('#newBtn').textContent=({'esc:Corte':'+ Escalar corte','esc:N1':'+ Escalar N1','esc:Eléctrico':'+ Escalar eléctrico','esc:OTN':'+ Escalar OTN','esc:Fibra Oscura':'+ Escalar fibra oscura','esc:Proveedor Escalamiento':'+ Nueva plantilla de seguimiento'})[cur]||'+ Nuevo escalamiento';
  if(cur==='seg'){
   $('#title').textContent='Seguimiento';$('#subtitle').textContent='Estado en vivo de todos los incidentes';
   const open=LV().filter(t=>t.st!=='Resuelto');
@@ -438,6 +482,7 @@ function render(){
   const list=LV().filter(t=>t.type===type&&t.st!=='Resuelto');
   v.innerHTML=`<div class="card"><div class="card-h"><h2>${list.length} incidentes de ${type}</h2></div>${rows(list)}</div>`;
  }else if(cur==='evt'){evtView(v);
+ }else if(cur==='word'){wdView(v)
  }else if(cur==='cc'){ccView(v)
  }else if(cur==='del'){
   $('#title').textContent='Eliminados';$('#subtitle').textContent='Tickets eliminados: puedes restaurarlos';
@@ -1358,6 +1403,7 @@ let CC=[];try{CC=JSON.parse(localStorage.getItem('netops-cc')||'[]')}catch(e){}
 const AMBITOS=['Metropolitano','Larga Distancia'];
 const CIERRE_EST=['En diagnóstico','En progreso','Suspendido','Pendiente cliente','Escalado Proveedor'];
 const CIERRE_RESP=['Ufinet','Cliente','Otros'];
+const fdurH=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),p=n=>String(n).padStart(2,'0');return p(h)+' H : '+p(Math.floor(t%3600/60))+' M : '+p(t%60)+' S'};
 const coordTxt=c=>(c.lat||c.lon)?[c.lat,c.lon].filter(Boolean).join(', '):(c.lugar||'');
 const hasCierre=c=>!!(c&&(c.brig||c.amb||c.elem||c.prim||c.sec||c.sol||c.razon||c.lugar||c.lat||c.lon||(c.segs&&c.segs.length)));
 function calcCierre(ini,fin,segs){
@@ -1371,16 +1417,20 @@ function calcCierre(ini,fin,segs){
  const no=cli+otr,ufi=tot-no;
  return {tot,cli,otr,no,ufi,imp:ufi};
 }
-function cuadroLines(c,ini,fin,b,id){
+function cuadroLines(c,ini,fin,b,id,ev){
  const L=(k,v)=>`${b||'*'} ${k}: ${v||''}`,r=calcCierre(ini,fin,c.segs);
+ const aM=ini?Date.parse(ini):NaN,bM=fin?(typeof fin==='number'?fin:Date.parse(fin)):NaN;
+ const sv=(c.segs||[]).map(s=>({a:Date.parse(s.ini),b:Date.parse(s.fin),e:s.est})).filter(s=>!isNaN(s.a)&&!isNaN(s.b)&&s.b>s.a);
+ let sus=null;
+ if(r){if(sv.length)sus=unionMs(sv.filter(s=>s.e==='Suspendido'||s.e==='Pendiente cliente'||s.e==='Escalado Proveedor'),aM,bM);else if(ev&&ev.t0)sus=evTimesAt({...ev,t0:aM},bM).sus}
  const out=[L('Ticket',c.ticket||id),L('Hora inicio de la incidencia',ini?fdt(ini)+' GMT-5':''),L('Hora fin de la incidencia',fin?fdt(fin)+' GMT-5':''),
-  L('Tiempo total de la falla',r?fdur(r.tot):''),L('Tiempo imputable a Cliente',r?fdur(r.cli):''),L('Tiempo imputable a Otros',r?fdur(r.otr):''),L('Tiempo no imputable',r?fdur(r.no):''),L('Tiempo imputable a Ufinet',r?fdur(r.ufi):''),L('Tiempo total imputable',r?fdur(r.imp):'')];
- const sg=(c.segs||[]).filter(s=>s&&(s.est||s.ini||s.fin||s.resp||s.mot));
- if(sg.length){out.push('TM | HORA INICIO / FIN | RESPONSABLE / MOTIVO');sg.forEach(s=>out.push(`   - ${s.est||''} | ${s.ini?fhm(Date.parse(s.ini)):''} → ${s.fin?fhm(Date.parse(s.fin)):''} | ${s.resp||''}${s.mot?' / '+s.mot:''}`))}
+  L('Tiempo total de la falla',r?fdurH(r.tot):''),...(sus!=null?[L('Tiempo en progreso',fdurH(r.tot-sus)),L('Tiempo suspendido',fdurH(sus))]:[]),L('Tiempo imputable a Cliente',r?fdurH(r.cli):''),L('Tiempo imputable a Otros',r?fdurH(r.otr):''),L('Tiempo no imputable',r?fdurH(r.no):''),L('Tiempo imputable a Ufinet',r?fdurH(r.ufi):''),L('Tiempo total imputable',r?fdurH(r.imp):'')];
+ const sg=(c.segs||[]).filter(s=>s&&(s.est||s.ini||s.fin||s.resp||s.mot)&&s.est!=='En progreso'&&s.est!=='En diagnóstico');
+ if(sg.length){out.push('TM | HORA INICIO / FIN | RESPONSABLE / MOTIVO');sg.forEach(s=>{const d=(s.ini&&s.fin&&Date.parse(s.fin)>Date.parse(s.ini))?' ('+fdurH(Date.parse(s.fin)-Date.parse(s.ini))+')':'';out.push(`   - ${s.est||''} | ${s.ini?fhm(Date.parse(s.ini)):''} → ${s.fin?fhm(Date.parse(s.fin)):''}${d} | ${s.resp||''}${s.mot?' / '+s.mot:''}`)})}
  out.push(L('Causa de la falla',[c.elem,c.prim,c.sec].filter(Boolean).join(' / ')),L('Solución',String(c.sol||'').replace(/\s*\n+\s*/g,' ')),L('Razón de tiempo no imputable',String(c.razon||'').replace(/\s*\n+\s*/g,' ')),L('Lugar del daño (Coordenadas)',coordTxt(c)),L('Brigada',c.brig),L('Ámbito de la falla',c.amb));
  return out;
 }
-const cierreLines=w=>hasCierre(w.cierre)?['','--------CUADRO DE CIERRE - NO COMPUTA SLA--------',...cuadroLines(w.cierre,w.acc,w.endAt,'*',w.id)]:[];
+const cierreLines=w=>hasCierre(w.cierre)?['','--------CUADRO DE CIERRE - NO COMPUTA SLA--------',...cuadroLines(w.cierre,w.acc,w.endAt,'*',w.id,w)]:[];
 function parseCausa(str){
  str=(str||'').trim();if(!str)return {};
  for(const e of Object.keys(CIERRE)){
@@ -1391,6 +1441,15 @@ function parseCausa(str){
   return {elem:e,prim:'',sec:rest};
  }
  return {sec:str};
+}
+function segsDesdeSeg(avs,ini,fin){
+ const a=ini?Date.parse(ini):NaN,b=fin?Date.parse(fin):NaN;
+ if(isNaN(a)||isNaN(b)||b<=a)return [];
+ const sus=suspSegs(avs,fin).map(x=>({a:Date.parse(x.ini),b:Date.parse(x.fin),mot:x.mot})).filter(x=>!isNaN(x.a)&&!isNaN(x.b)&&x.b>x.a).map(x=>({a:Math.max(x.a,a),b:Math.min(x.b,b),mot:x.mot})).filter(x=>x.b>x.a).sort((x,y)=>x.a-y.a);
+ const out=[];let cur=a;
+ sus.forEach(x=>{if(x.a>cur)out.push({est:'En progreso',resp:'Ufinet',ini:isoLocal(cur),fin:isoLocal(x.a),mot:''});out.push({est:'Suspendido',resp:'',ini:isoLocal(x.a),fin:isoLocal(x.b),mot:x.mot});cur=Math.max(cur,x.b)});
+ if(b>cur)out.push({est:'En progreso',resp:'Ufinet',ini:isoLocal(cur),fin:isoLocal(b),mot:''});
+ return out;
 }
 function suspSegs(avs,fin){
  const L=(avs||[]).filter(a=>a.who==='Suspensión de tiempos'||a.who==='Reanudación de tiempos').sort((x,y)=>(Date.parse(x.at)||0)-(Date.parse(y.at)||0));
@@ -1410,24 +1469,41 @@ function valCierre(ev,ini,fin,segs,cs){
  if(isNaN(a)||isNaN(b)){P('err','Falta la hora de inicio o de fin de la incidencia.');return it}
  if(b<=a){P('err','La hora de fin debe ser posterior a la hora de inicio.');return it}
  const r=calcCierre(ini,fin,segs),sum=r.cli+r.otr+r.ufi;
- P(Math.abs(sum-r.tot)<1000?'ok':'err',`Cliente ${fdur(r.cli)} + Otros ${fdur(r.otr)} + Ufinet ${fdur(r.ufi)} = ${fdur(sum)} · Total de la falla ${fdur(r.tot)}`);
+ P(Math.abs(sum-r.tot)<1000?'ok':'err',`Cliente ${fdurH(r.cli)} + Otros ${fdurH(r.otr)} + Ufinet ${fdurH(r.ufi)} = ${fdurH(sum)} · Total de la falla ${fdurH(r.tot)}`);
  const bad=segs.map((s,i)=>({s,i})).filter(({s})=>!s.est||!s.resp||!s.ini||!s.fin||Date.parse(s.fin)<=Date.parse(s.ini));
  if(bad.length)P('warn',`Eventos incompletos o con el fin antes del inicio: ${bad.map(({i})=>i+1).join(', ')}.`);
  const val=segs.map((s,i)=>({a:Date.parse(s.ini),b:Date.parse(s.fin),i,e:s.est})).filter(s=>!isNaN(s.a)&&!isNaN(s.b)&&s.b>s.a).sort((x,y)=>x.a-y.a);
  const fuera=val.filter(s=>s.a<a||s.b>b);
  if(fuera.length)P('warn',`Eventos fuera del rango de la incidencia (se recortan): ${fuera.map(s=>s.i+1).join(', ')}.`);
+ const cob=unionMs(val,a,b);if(segs.length&&val.length){if(r.tot-cob>60000)P('warn',`Hay ${fdurH(r.tot-cob)} sin evento asignado (cuenta como Ufinet).`);else P('ok','Los eventos cubren todo el tiempo de la falla.')}
  const cru=[];let mx=-Infinity;val.forEach(s=>{if(s.a<mx)cru.push(s.i+1);mx=Math.max(mx,s.b)});
  if(cru.length)P('warn',`Eventos que se cruzan con otro anterior: ${cru.join(', ')}. El tiempo en común se cuenta una sola vez.`);
  if(ev&&ev.t0){
   const susSeg=unionMs(val.filter(s=>s.e==='Suspendido'),a,b),susSig=evTimesAt({...ev,t0:a},b).sus;
-  if(Math.abs(susSeg-susSig)<=60000)P('ok',`Tiempo suspendido: eventos ${fdur(susSeg)} = seguimiento ${fdur(susSig)}`);
-  else P('warn',`Tiempo suspendido no coincide: eventos ${fdur(susSeg)} · seguimiento ${fdur(susSig)} (diferencia ${fdur(Math.abs(susSeg-susSig))}).`);
+  if(Math.abs(susSeg-susSig)<=60000)P('ok',`Tiempo suspendido: eventos ${fdurH(susSeg)} = seguimiento ${fdurH(susSig)}`);
+  else P('warn',`Tiempo suspendido no coincide: eventos ${fdurH(susSeg)} · seguimiento ${fdurH(susSig)} (diferencia ${fdurH(Math.abs(susSeg-susSig))}).`);
   if(Math.abs(ev.t0-a)>60000)P('warn',`La hora de inicio (${fdt(ini)}) difiere de la afectación del seguimiento (${fdt(ev.t0)}).`);
  }
  if(r.no>0&&!(cs.razon||'').trim())P('warn','Hay tiempo no imputable: falta la razón de tiempo no imputable.');
  return it;
 }
-function cuadroModal(t,mode,cb){
+const closeMs=t=>t.closedAt||(t.ev&&t.ev.endAt)||t._u||t.created||0;
+const tkDate=t=>{const c=[t.ev&&t.ev.acc,t.d&&t.d.fc,t.el&&t.el.fecha,t.o&&t.o.fecha].map(x=>x?Date.parse(x):NaN).find(x=>!isNaN(x));return c||t.created||t._u||0};
+const dayKey=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const isHist=t=>{const m=tkDate(t);return !!m&&dayKey(m)!==dayKey(Date.now())};
+function histModal(){
+ const L=T.filter(t=>!t.del&&!t.parent&&isHist(t)).sort((a,b)=>tkDate(b)-tkDate(a)),G=[];
+ L.forEach(t=>{const k=dayKey(tkDate(t));let g=G.find(x=>x.k===k);if(!g){g={k,ms:tkDate(t),it:[]};G.push(g)}g.it.push(t)});
+ const lab=ms=>{const x=new Date(ms).toLocaleDateString('es',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});return x.charAt(0).toUpperCase()+x.slice(1)};
+ const hh=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
+ open(`<h3>🕘 Historial</h3><p class="sub2">Casos de días anteriores, separados por fecha. Ya no aparecen en «Abrir ticket existente», que muestra solo los de hoy.</p>
+ ${L.length?`<input id="hs-q" placeholder="Buscar por ticket o tramo…" autocomplete="off"><div class="shl" id="hs-l" style="margin-top:10px;max-height:52vh">${G.map(g=>`<div class="hsg"><div class="hsh">${esc(lab(g.ms))}<span>${g.it.length}</span></div>${g.it.map(t=>{const tr=(t.ev&&t.ev.tramo)||t.site||'',fin=t.st==='Resuelto';return `<button type="button" class="asr" style="border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%" data-h="${esc(t.id)}" data-q="${esc((t.id+' '+tr+' '+t.type).toLowerCase())}"><span class="tag" style="--c:${TYPES[t.type]||'#6b7893'}">${esc(t.type)}</span><b>${esc(t.id)}</b><small>${esc(tr)}</small><span class="tag" style="--c:${fin?'#ef4444':'#22c55e'}">${fin?'Finalizado':'Abierto'}</span><span class="hd">${hh(tkDate(t))}</span></button>`}).join('')}</div>`).join('')}</div>`:'<div class="empty">No hay casos de días anteriores.</div>'}
+ <div class="row"><button class="btn ghost" data-close>Cerrar</button></div>`);
+ const q=$('#hs-q');
+ if(q){q.oninput=()=>{const v=q.value.toLowerCase().trim();document.querySelectorAll('#hs-l .hsg').forEach(g=>{let n=0;g.querySelectorAll('[data-h]').forEach(b=>{const ok=b.dataset.q.includes(v);b.style.display=ok?'':'none';if(ok)n++});g.style.display=n?'':'none'})};setTimeout(()=>q.focus(),60)}
+ document.querySelectorAll('#hs-l [data-h]').forEach(b=>b.onclick=()=>{close();EV=b.dataset.h;W=null;WFor=undefined;go('evt')});
+}
+function cuadroModal(t,mode,cb,dkey){
  const ev=t.ev||{},solo=mode==='solo',libre=mode==='libre';
  const ks=(solo||libre)?[]:T.filter(k=>k.parent===t.id&&!k.del&&k.st!=='Resuelto');
  const cs={...(ev.cierre||{})};
@@ -1435,11 +1511,14 @@ function cuadroModal(t,mode,cb){
  if(!cs.lat&&!cs.lon&&cs.lugar){const m=String(cs.lugar).split(',');cs.lat=(m[0]||'').trim();cs.lon=(m[1]||'').trim()}
  const segs=(cs.segs||[]).map(x=>({...x}));
  let ini=ev.acc||(ev.t0?isoLocal(ev.t0):''),fin=ev.endAt?isoLocal(ev.endAt):nowLocal();
+ let finAuto=!ev.endAt;
+ const dk=dkey||('cc-'+mode+'-'+(t.id||'nuevo')),stt=()=>JSON.stringify({ini,fin,cs,segs}),base=stt(),dr0=DR.get(dk);
+ if(dr0){ini=dr0.ini;fin=dr0.finAuto?nowLocal():dr0.fin;finAuto=!!dr0.finAuto;Object.assign(cs,dr0.cs||{});segs.splice(0,segs.length,...(dr0.segs||[]))}
  const g=i=>document.getElementById(i);
  const opts=(arr,v)=>`<option value="">Seleccionar…</option>${arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}`;
  const brigOpts=()=>{const a=[...BRIGS];if(cs.brig&&!a.includes(cs.brig))a.push(cs.brig);return opts(a,cs.brig)+'<option value="__otro">Otra…</option>'};
  const pr=CIERRE[cs.elem]?CIERRE[cs.elem].prim:[],sc=secOf(cs.elem,cs.prim);
- const hasSusp=(ev.avs||[]).some(a=>a.who==='Suspensión de tiempos');
+ const hasSusp=!!(ev.t0||ev.acc||(ev.avs||[]).length);
  open(`<div class="mh"><h3>🧾 Cuadro de cierre</h3><p class="sub2">${libre?'Cuadro independiente: no cierra ni modifica ningún ticket.':(solo?'Completa o corrige el cuadro de cierre.':'Al guardarlo el evento pasa a Resueltos.')}</p></div>
  <div class="mb"><div class="tg"><div id="ccw">
  <label for="cc-tk" style="margin-top:6px">Ticket</label><input id="cc-tk" value="${esc(cs.ticket)}" placeholder="Número de ticket">
@@ -1461,15 +1540,25 @@ function cuadroModal(t,mode,cb){
  <label for="cc-brig">Brigada</label><select id="cc-brig">${brigOpts()}</select>
  <label for="cc-amb">Ámbito de la falla</label><select id="cc-amb">${opts(AMBITOS,cs.amb)}</select>
  ${ks.length?`<small style="color:var(--mut);display:block;margin-top:12px">También se cerrarán ${ks.length} ${ks.length===1?'ticket secundario':'tickets secundarios'}: ${ks.map(k=>esc(k.id)).join(', ')}.</small>`:''}
- </div><div><pre class="tpl" id="cc-pre"></pre><div class="ccv" id="cc-val"></div></div></div></div>
- <div class="row mf"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="cc-ok">${(solo||libre)?'Guardar cuadro':'Guardar y marcar como resuelto'}</button></div>`,true,true);
+ </div><div><pre class="tpl" id="cc-pre"></pre></div><div id="cc-side"><div class="ccv" id="cc-val"></div><div class="cco" id="cc-open"></div></div></div></div>
+ <div class="row mf"><button class="btn ghost" data-close>Cancelar</button><button class="btn ghost" id="cc-dis">Descartar borrador</button><button class="btn ghost" id="cc-cp">📋 Copiar cuadro</button><button class="btn" id="cc-ok">${(solo||libre)?'Guardar cuadro':'Copiar y resolver'}</button></div>`,true,true);
+ document.getElementById('modal').classList.add('cc3');
+ const paintOpen=()=>{
+  const e=g('cc-open');if(!e)return;
+  const a=ini?Date.parse(ini):NaN,b=finAuto?Date.now():(fin?Date.parse(fin):NaN);
+  if(isNaN(a)||isNaN(b)||b<a){e.innerHTML='<div class="ccoh">⏳ Tiempo aperturado</div><div class="ccot" style="padding-top:12px">Elige la hora de inicio (y la de fin) para ver cuánto tiempo estuvo abierto.</div>';return}
+  const ms=b-a,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sc=Math.floor(ms%6e4/1e3),p2=n=>String(n).padStart(2,'0');
+  e.innerHTML=`<div class="ccoh">⏳ Tiempo aperturado</div><div class="ccog"><div><b>${d}</b><i>Días</i></div><div><b>${p2(h)}</b><i>Horas</i></div><div><b>${p2(m)}</b><i>Minutos</i></div><div><b>${p2(sc)}</b><i>Segundos</i></div></div><div class="ccot">${finAuto?'Desde la hora de inicio hasta ahora (en vivo).':'Desde la hora de inicio hasta la hora de cierre elegida.'}</div>`;
+ };
  const paint=()=>{
+  paintOpen();
   g('cc-ini').value=ini?fdt(ini):'';g('cc-fin').value=fin?fdt(fin):'';
   g('cc-causa').value=[cs.elem,cs.prim,cs.sec].filter(Boolean).join(' / ');
   const r=calcCierre(ini,fin,segs),row=(l,v,c)=>`<span class="${c||''}">${l}</span><span class="${c||''}" style="text-align:right;font-variant-numeric:tabular-nums">${v}</span>`;
-  g('cc-tm').innerHTML=r?row('Tiempo total de la falla',fdur(r.tot),'h')+row('Tiempo imputable a Cliente',fdur(r.cli),'g')+row('Tiempo imputable a Otros',fdur(r.otr),'g')+row('Tiempo no imputable',fdur(r.no),'g h')+row('Tiempo imputable a Ufinet',fdur(r.ufi),'b')+row('Tiempo total imputable',fdur(r.imp),'b h'):'<span class="w">Elige la hora de inicio y de fin para calcular los tiempos.</span>';
+  g('cc-tm').innerHTML=r?row('Tiempo total de la falla',fdurH(r.tot),'h')+row('Tiempo imputable a Cliente',fdurH(r.cli),'g')+row('Tiempo imputable a Otros',fdurH(r.otr),'g')+row('Tiempo no imputable',fdurH(r.no),'g h')+row('Tiempo imputable a Ufinet',fdurH(r.ufi),'b')+row('Tiempo total imputable',fdurH(r.imp),'b h'):'<span class="w">Elige la hora de inicio y de fin para calcular los tiempos.</span>';
   const c2={...cs,segs,lugar:coordTxt(cs)};
-  g('cc-pre').textContent=['CUADRO DE CIERRE - NO COMPUTA SLA',...cuadroLines(c2,ini,fin,'*',t.id)].join('\n');
+  g('cc-pre').textContent=['CUADRO DE CIERRE - NO COMPUTA SLA',...cuadroLines(c2,ini,fin,'*',t.id,ev)].join('\n');
+  {const ns=stt();if(ns===base)DR.del(dk);else DR.set(dk,{ini,fin,finAuto,cs:{...cs},segs})}
   const v=valCierre(ev,ini,fin,segs,cs),er=v.filter(x=>x.lv==='err').length,wr=v.filter(x=>x.lv==='warn').length;
   g('cc-val').innerHTML=`<div class="ccvh ${er?'err':wr?'warn':'ok'}">${er?'❌ Hay errores en los tiempos':wr?'⚠️ Revisa '+wr+(wr===1?' observación':' observaciones'):'✅ Los tiempos cuadran'}</div>${v.map(x=>`<div class="ccvi"><span>${x.lv==='ok'?'✅':x.lv==='warn'?'⚠️':'❌'}</span><span>${esc(x.x)}</span></div>`).join('')}`;
  };
@@ -1484,7 +1573,14 @@ function cuadroModal(t,mode,cb){
   const pkEl=e.target.closest('[data-pk]');if(pkEl){const i=+pkEl.closest('.seg').dataset.i,f=pkEl.dataset.sf;pickDT({title:f==='ini'?'Inicio del evento':'Fin del evento',value:segs[i][f]||'',cb:v=>{segs[i][f]=v;drawSegs();paint()}})}
  });
  g('cc-add').onclick=()=>{const last=segs[segs.length-1];segs.push({est:'',resp:'',ini:last&&last.fin?last.fin:(ini||''),fin:'',mot:''});drawSegs();paint()};
- const fl=g('cc-fill');if(fl)fl.onclick=()=>{const add=suspSegs(ev.avs,fin);add.forEach(x=>segs.push(x));drawSegs();paint();toast(add.length?add.length+(add.length===1?' evento agregado':' eventos agregados')+' desde el seguimiento. Elige el responsable de cada uno.':'No hay suspensiones en el seguimiento')};
+ const fl=g('cc-fill');if(fl)fl.onclick=()=>{
+  const gen=segsDesdeSeg(ev.avs,ini,fin);
+  if(!gen.length){toast('Define una hora de inicio y de fin válidas para rellenar desde el seguimiento');return}
+  gen.forEach(x=>{const o=segs.find(y=>y.est===x.est&&y.ini===x.ini&&y.fin===x.fin);if(o){x.resp=o.resp||x.resp;x.mot=o.mot||x.mot}});
+  segs.splice(0,segs.length,...gen);drawSegs();paint();
+  const ns=gen.filter(x=>x.est==='Suspendido').length;
+  toast(gen.length+' eventos desde el seguimiento ('+(gen.length-ns)+' en progreso, '+ns+(ns===1?' suspendido':' suspendidos')+')'+(ns?'. Elige el responsable de los suspendidos.':''));
+ };
  const mark=id=>{const e=g(id);if(e)e.style.borderColor='var(--bad)'};
  wireCierre(cs);['elem','prim','sec'].forEach(k=>g('cc-'+k).addEventListener('change',paint));
  g('cc-tk').oninput=()=>{cs.ticket=g('cc-tk').value;g('cc-tk').style.borderColor='';paint()};
@@ -1504,7 +1600,7 @@ function cuadroModal(t,mode,cb){
   if(b.value==='__otro'){b.value=cs.brig||'';ask({title:'Nueva brigada',sub:'Escribe el nombre de la brigada. Quedará guardada para próximos cierres.',label:'Brigada',ph:'Ej. Brigada Guayaquil 1',ok:'Agregar',cancel:true,cb:n=>{if(!BRIGS.includes(n)){BRIGS.push(n);try{localStorage.setItem('netops-brigs',JSON.stringify(BRIGS))}catch(e){}}cs.brig=n;b.innerHTML=brigOpts();b.value=n;b.style.borderColor='';paint()}});return}
   cs.brig=b.value;b.style.borderColor='';paint();
  };
- const pk=key=>pickDT({title:key==='ini'?'Hora de inicio de la incidencia':'Hora de fin de la incidencia',value:key==='ini'?ini:fin,cb:v=>{if(key==='ini')ini=v;else fin=v;paint()}});
+ const pk=key=>pickDT({title:key==='ini'?'Hora de inicio de la incidencia':'Hora de fin de la incidencia',value:key==='ini'?ini:fin,cb:v=>{if(key==='ini')ini=v;else{fin=v;finAuto=false}paint()}});
  g('cc-ini').onclick=()=>pk('ini');g('cc-ini').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pk('ini')}};
  if(!solo){g('cc-fin').onclick=()=>pk('fin');g('cc-fin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pk('fin')}}}
  g('cc-ok').onclick=()=>{
@@ -1521,9 +1617,15 @@ function cuadroModal(t,mode,cb){
   if(mi!==null&&!isNaN(mf)&&mf<mi){toast('El cierre no puede ser antes del inicio');return}
   if(!solo&&!libre&&ev.suspSince&&mf<ev.suspSince){toast('El cierre no puede ser antes de la suspensión ('+fdt(ev.suspSince)+')');return}
   const t0=mi!==null?mi:ev.t0,tm=t0&&!isNaN(mf)?evTimesAt({...ev,t0},mf):null;
-  cb(fin,tm,{...cs,sol:(cs.sol||'').trim(),lugar:coordTxt(cs),segs:segs.map(x=>({...x}))},ini);
+  const out={...cs,sol:(cs.sol||'').trim(),lugar:coordTxt(cs),segs:segs.map(x=>({...x}))};
+  const done=cb(fin,tm,out,ini);
+  if(done!==false)DR.del(dk);
+  if(done!==false&&!solo&&!libre)copyText(['CUADRO DE CIERRE - NO COMPUTA SLA',...cuadroLines(out,ini,fin,'*',t.id,ev)].join('\n'),'Cuadro copiado y evento enviado a Resueltos');
  };
- drawSegs();paint();
+ g('cc-dis').onclick=()=>{DR.del(dk);close();toast('Borrador descartado')};
+ g('cc-cp').onclick=()=>copyText(g('cc-pre').textContent,'Cuadro copiado');
+ drawSegs();paint();if(dr0)toast('Borrador recuperado');
+ const iv=setInterval(()=>{if(!document.getElementById('cc-open')){clearInterval(iv);return}paintOpen()},1000);
 }
 function ccFromSeg(t){
  const e=t.ev,base={...(e.cierre||{})};
@@ -1533,13 +1635,14 @@ function ccFromSeg(t){
 }
 function ccEdit(doc,pseudo){
  const ev=doc?{acc:doc.ini,endAt:doc.fin?Date.parse(doc.fin):undefined,cierre:doc.cierre,avs:doc.avs||[]}:(pseudo?pseudo.ev:{cierre:{}});
+ const key=doc?'cc-doc-'+doc.id:(pseudo?'cc-seg-'+pseudo.id:'cc-new');
  cuadroModal({id:doc?doc.ticket:(pseudo?pseudo.id:''),ev},'libre',(fin,tm,ci,ini)=>{
   const avs=(doc?doc.avs:(pseudo&&pseudo.ev.avs?pseudo.ev.avs.filter(a=>a.who==='Suspensión de tiempos'||a.who==='Reanudación de tiempos'):[]))||[];
   const d=doc||{id:'cc'+Date.now().toString(36),created:Date.now()};
   Object.assign(d,{ticket:ci.ticket||'',ini,fin,cierre:ci,avs});
   if(!doc)CC.push(d);
   close();persist();render();toast('Cuadro de cierre guardado');
- });
+ },key);
 }
 function ccPick(){
  const L=T.filter(t=>t.ev&&!t.del);
@@ -1558,7 +1661,7 @@ function ccAct(x){
 function ccView(v){
  $('#title').textContent='Cuadro de Cierre';$('#subtitle').textContent='Crea cuadros de cierre desde cero o desde una plantilla de seguimiento';
  const R=CC.slice().sort((a,b)=>b.created-a.created);
- v.innerHTML=`<div class="card"><div class="card-h" style="gap:10px"><h2>${R.length} ${R.length===1?'cuadro':'cuadros'}</h2><button class="btn" id="cc-new">+ Nuevo cuadro desde cero</button><button class="btn ghost" id="cc-seg">📋 Desde plantilla de seguimiento</button></div>${R.length?`<div class="scroll"><table><thead><tr><th>Ticket</th><th>Inicio</th><th>Fin</th><th>Tiempo total</th><th>Causa de la falla</th><th></th></tr></thead><tbody>${R.map(d=>{const r=calcCierre(d.ini,d.fin,d.cierre.segs),c=d.cierre;return `<tr><td><b>${esc(d.ticket||'—')}</b></td><td>${d.ini?fdt(d.ini):'—'}</td><td>${d.fin?fdt(d.fin):'—'}</td><td>${r?fdur(r.tot):'—'}</td><td>${esc([c.elem,c.prim,c.sec].filter(Boolean).join(' / ')||'—')}</td><td style="white-space:nowrap"><button class="chip" data-cca="ed:${esc(d.id)}">Editar</button> <button class="chip" data-cca="cp:${esc(d.id)}">Copiar</button> <button class="chip" data-cca="rm:${esc(d.id)}" style="color:var(--bad)">Eliminar</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Aún no hay cuadros de cierre. Crea uno desde cero o a partir de una plantilla de seguimiento.</div>'}</div>`;
+ v.innerHTML=`<div class="card"><div class="card-h" style="gap:10px"><h2>${R.length} ${R.length===1?'cuadro':'cuadros'}</h2><button class="btn" id="cc-new">+ Nuevo cuadro desde cero</button><button class="btn ghost" id="cc-seg">📋 Desde plantilla de seguimiento</button></div>${R.length?`<div class="scroll"><table><thead><tr><th>Ticket</th><th>Inicio</th><th>Fin</th><th>Tiempo total</th><th>Causa de la falla</th><th></th></tr></thead><tbody>${R.map(d=>{const r=calcCierre(d.ini,d.fin,d.cierre.segs),c=d.cierre;return `<tr><td><b>${esc(d.ticket||'—')}</b></td><td>${d.ini?fdt(d.ini):'—'}</td><td>${d.fin?fdt(d.fin):'—'}</td><td>${r?fdurH(r.tot):'—'}</td><td>${esc([c.elem,c.prim,c.sec].filter(Boolean).join(' / ')||'—')}</td><td style="white-space:nowrap"><button class="chip" data-cca="ed:${esc(d.id)}">Editar</button> <button class="chip" data-cca="cp:${esc(d.id)}">Copiar</button> <button class="chip" data-cca="rm:${esc(d.id)}" style="color:var(--bad)">Eliminar</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Aún no hay cuadros de cierre. Crea uno desde cero o a partir de una plantilla de seguimiento.</div>'}</div>`;
  $('#cc-new').onclick=()=>ccEdit(null);$('#cc-seg').onclick=ccPick;
  v.querySelectorAll('[data-cca]').forEach(b=>b.onclick=()=>ccAct(b.dataset.cca));
 }
@@ -1685,6 +1788,194 @@ function applyTheme(id){
 function themesCard(){
  const cur=document.documentElement.dataset.theme||'light',open=(()=>{try{return localStorage.getItem('netops-thm-open')!=='0'}catch(e){return true}})();
  return `<div class="card" style="margin-top:18px"><div class="set"><div><b>Temas</b><small>Cambia los colores de toda la página</small></div><button class="sw" role="switch" aria-checked="${open}" data-thsw aria-label="Mostrar temas"></button></div><div class="alp${open?' open':''}" id="thp"><div><div class="alin"><div class="thg">${THEMES.map(t=>`<button type="button" class="thm${cur===t.id?' on':''}" data-th="${t.id}"><span class="thp" style="background:${t.v.bg}"><i style="background:${t.v.side}"></i><b style="background:${t.v.acc}"></b><em style="background:${t.v.surface}"></em></span><span>${t.n}${t.dark?' 🌙':''}</span></button>`).join('')}</div></div></div></div></div>`;
+}
+/* ===== Word: lienzo libre con capturas y texto ===== */
+const idbp=()=>new Promise((ok,no)=>{const r=indexedDB.open('netops-wd',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const kvGet=k=>idbp().then(db=>new Promise((ok,no)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const kvSet=(k,v)=>idbp().then(db=>new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
+let WD=null,WDSEL=null,WDUN=[],WDT=null,WDZ=(()=>{try{const z=parseFloat(localStorage.getItem('netops-wdz'));return z>=.25&&z<=3?z:1}catch(e){return 1}})();
+const wdDims=d=>d&&d.orient==='h'?[1500,1100]:[1100,1500];
+const wdDoc=()=>WD&&WD.docs.find(d=>d.id===WD.cur);
+const wdItem=id=>{const d=wdDoc();return d&&d.items.find(i=>i.id===id)};
+const wdSave=()=>{clearTimeout(WDT);WDT=setTimeout(()=>{const d=wdDoc();if(d)d.updated=Date.now();kvSet('wd',WD).catch(()=>{try{localStorage.setItem('netops-wd',JSON.stringify(WD))}catch(e){toast('No se pudo guardar el documento Word en este navegador')}})},500)};
+const wdSnap=()=>{const d=wdDoc();if(!d)return;WDUN.push(JSON.stringify(d.items));if(WDUN.length>40)WDUN.shift()};
+function wdLoad(){
+ if(WD)return Promise.resolve();
+ return kvGet('wd').catch(()=>null).then(v=>{
+  if(!v){try{v=JSON.parse(localStorage.getItem('netops-wd')||'null')}catch(e){}}
+  WD=v&&v.docs&&v.docs.length?v:{cur:'d1',docs:[{id:'d1',title:'Documento 1',items:[],updated:Date.now()}]};
+  if(!wdDoc())WD.cur=WD.docs[0].id;
+ });
+}
+const wdEl=it=>{
+ const sel=WDSEL===it.id?' sel':'',pos=`left:${it.x}px;top:${it.y}px;z-index:${it.z||1}`;
+ return it.type==='img'
+  ?`<div class="wdi wdm${sel}" data-id="${it.id}" style="${pos};width:${it.w}px;height:${it.h}px"><img src="${it.src}" draggable="false" alt=""><span class="wdr nw" data-d="nw"></span><span class="wdr n" data-d="n"></span><span class="wdr ne" data-d="ne"></span><span class="wdr e" data-d="e"></span><span class="wdr se" data-d="se"></span><span class="wdr s" data-d="s"></span><span class="wdr sw" data-d="sw"></span><span class="wdr w" data-d="w"></span></div>`
+  :`<div class="wdi wdt${sel}" data-id="${it.id}" style="${pos};width:${it.w}px"><span class="wdh" title="Arrastra para mover">⠿ mover</span><div class="wdc" contenteditable="true" spellcheck="false" style="font-size:${it.fs||16}px;font-weight:${it.b?700:400};font-style:${it.i?'italic':'normal'};color:${it.c||'#111111'}">${esc(it.t||'')}</div><span class="wdr se" data-d="se"></span></div>`;
+};
+function wdFit(){
+ const pg=$('#wd-page'),sz=$('#wd-sizer'),d=wdDoc();if(!pg||!sz||!d)return;
+ const [W,H0]=wdDims(d),H=Math.max(H0,...d.items.map(i=>i.y+(i.h||200)+240));
+ pg.style.width=W+'px';pg.style.minHeight=H+'px';pg.style.transform=`scale(${WDZ})`;pg.style.setProperty('--z',WDZ);
+ sz.style.width=Math.round(W*WDZ)+'px';sz.style.height=Math.round(H*WDZ)+'px';
+ const zl=$('#wd-zl');if(zl)zl.textContent=Math.round(WDZ*100)+'%';
+}
+function wdZoom(z,cx,cy){
+ z=Math.min(3,Math.max(.25,Math.round(z*100)/100));const wr=$('#wd-wrap');if(!wr||z===WDZ)return;
+ let ux=0,uy=0,r=null;
+ if(cx!=null){r=wr.getBoundingClientRect();ux=(wr.scrollLeft+cx-r.left)/WDZ;uy=(wr.scrollTop+cy-r.top)/WDZ}
+ WDZ=z;try{localStorage.setItem('netops-wdz',String(z))}catch(e){}
+ wdFit();
+ if(r){wr.scrollLeft=ux*WDZ-(cx-r.left);wr.scrollTop=uy*WDZ-(cy-r.top)}
+}
+function wdRepaint(){const pg=$('#wd-page'),d=wdDoc();if(!pg||!d)return;pg.innerHTML=d.items.map(wdEl).join('');wdFit();wdTools()}
+function wdTools(){
+ const b=$('#wd-tools');if(!b)return;const it=WDSEL&&wdItem(WDSEL);
+ if(!it){b.innerHTML='<span class="wdhint">Selecciona un elemento para ver sus herramientas</span>';return}
+ b.innerHTML=(it.type==='text'?`<button class="chip" data-wt="fs-">A−</button><button class="chip" data-wt="fs+">A+</button><button class="chip" data-wt="b" style="font-weight:800">B</button><button class="chip" data-wt="i" style="font-style:italic">I</button><input type="color" data-wc value="${it.c||'#111111'}" title="Color del texto" style="width:34px;height:30px;padding:2px">`:'')+(it.type==='img'?`<button class="chip" data-wt="lock">${it.lock?'🔒 Proporción fija':'🔓 Proporción libre'}</button><button class="chip" data-wt="orig">Proporción original</button>`:'')+'<button class="chip" data-wt="front">Al frente</button><button class="chip" data-wt="back">Atrás</button><button class="chip" data-wt="del" style="color:var(--bad)">Eliminar</button>';
+}
+function wdAdd(it){
+ const d=wdDoc();wdSnap();
+ it.id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ it.z=Math.max(0,...d.items.map(x=>x.z||0))+1;d.items.push(it);WDSEL=it.id;
+ wdRepaint();wdSave();
+ const el=document.querySelector(`.wdi[data-id="${it.id}"]`);if(el){el.scrollIntoView({block:'nearest',inline:'nearest'});if(it.type==='text'){const c=el.querySelector('.wdc');if(c)c.focus()}}
+}
+function wdImg(file,n){
+ const fr=new FileReader();
+ fr.onload=()=>{const im=new Image();im.onload=()=>{
+  let src=fr.result,w=im.naturalWidth,h=im.naturalHeight;
+  if(w>1800){const c=document.createElement('canvas');c.width=1800;c.height=Math.round(h*1800/w);c.getContext('2d').drawImage(im,0,0,c.width,c.height);src=c.toDataURL('image/jpeg',.92);h=c.height;w=1800}
+  const sc=Math.min(1,640/w),pg=$('#wd-page'),wr=$('#wd-wrap');if(!pg||!wr)return;
+  const r=pg.getBoundingClientRect(),q=wr.getBoundingClientRect();
+  wdAdd({type:'img',src,x:40+(n||0)*24,y:Math.max(20,Math.round((q.top-r.top)/WDZ)+40+(n||0)*24),w:Math.round(w*sc),h:Math.round(h*sc),ratio:w/h});
+ };im.src=fr.result};
+ fr.readAsDataURL(file);
+}
+function wdPaste(e){
+ if(cur!=='word'||!WD||!$('#wd-page'))return;
+ const cd=e.clipboardData;if(!cd)return;
+ let f=[...(cd.files||[])].filter(x=>x.type.startsWith('image/'));
+ if(!f.length)f=[...(cd.items||[])].filter(x=>x.type&&x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);
+ if(!f.length)return;
+ const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))return;
+ e.preventDefault();f.forEach((x,i)=>wdImg(x,i));
+}
+function wdKey(e){
+ if(cur!=='word'||!WD)return;
+ const a=document.activeElement,typing=a&&(a.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(a.tagName));
+ if(typing){if(e.key==='Escape'&&a.isContentEditable)a.blur();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();wdUndo();return}
+ const it=WDSEL&&wdItem(WDSEL);if(!it||document.getElementById('ov').classList.contains('show'))return;
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();wdAct('del');return}
+ const st=e.shiftKey?20:4,mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+ if(mv){e.preventDefault();it.x=Math.max(0,it.x+mv[0]);it.y=Math.max(0,it.y+mv[1]);const el=document.querySelector(`.wdi[data-id="${it.id}"]`);if(el){el.style.left=it.x+'px';el.style.top=it.y+'px'}wdFit();wdSave()}
+}
+function wdUndo(){const d=wdDoc(),s=WDUN.pop();if(!s){toast('Nada que deshacer');return}d.items=JSON.parse(s);WDSEL=null;wdRepaint();wdSave()}
+function wdAct(k){
+ const d=wdDoc(),it=WDSEL&&wdItem(WDSEL);if(!it)return;wdSnap();
+ if(k==='del'){d.items=d.items.filter(x=>x!==it);WDSEL=null}
+ else if(k==='front')it.z=Math.max(0,...d.items.map(x=>x.z||0))+1;
+ else if(k==='back')it.z=Math.min(0,...d.items.map(x=>x.z||0))-1;
+ else if(k==='fs+')it.fs=Math.min(96,(it.fs||16)+2);
+ else if(k==='fs-')it.fs=Math.max(8,(it.fs||16)-2);
+ else if(k==='lock')it.lock=!it.lock;
+ else if(k==='orig'){if(it.type==='img'&&it.ratio)it.h=Math.round(it.w/it.ratio)}
+ else if(k==='b')it.b=!it.b;
+ else if(k==='i')it.i=!it.i;
+ wdRepaint();wdSave();
+}
+function wdHtml(d){
+ const L=d.items.slice().sort((a,b)=>(a.z||0)-(b.z||0)),[PW,PH]=wdDims(d),H=Math.max(PH,...L.map(i=>i.y+(i.h||200)+80));
+ return `<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(d.title)}</title><body style="margin:0;background:#e9edf3"><div style="position:relative;width:${PW}px;height:${H}px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif">${L.map(i=>i.type==='img'?`<img src="${i.src}" style="position:absolute;left:${i.x}px;top:${i.y}px;width:${i.w}px;height:${i.h}px">`:`<div style="position:absolute;left:${i.x}px;top:${i.y}px;width:${i.w}px;white-space:pre-wrap;line-height:1.35;font-size:${i.fs||16}px;font-weight:${i.b?700:400};font-style:${i.i?'italic':'normal'};color:${i.c||'#111111'}">${esc(i.t||'')}</div>`).join('')}</div></body></html>`;
+}
+function wdResize(dr,it,dx,dy,shift){
+ const d=dr.dir||'se',img=it.type==='img',min=img?40:120;
+ let x=dr.x,y=dr.y,w=dr.w,h=dr.h;
+ if(d.includes('e'))w=dr.w+dx;
+ if(d.includes('w'))w=dr.w-dx;
+ if(img){if(d.includes('s'))h=dr.h+dy;if(d.includes('n'))h=dr.h-dy}
+ w=Math.max(min,Math.round(w));if(img)h=Math.max(min,Math.round(h));
+ if(img&&(shift||it.lock)&&dr.h>0){
+  const r=dr.w/dr.h,corner=d.length===2;
+  if(!corner&&(d==='e'||d==='w'))h=Math.round(w/r);
+  else if(!corner)w=Math.round(h*r);
+  else if(Math.abs(dx)>=Math.abs(dy))h=Math.round(w/r);
+  else w=Math.round(h*r);
+  w=Math.max(min,w);h=Math.max(min,h);
+ }
+ if(d.includes('w'))x=dr.x+dr.w-w;
+ if(img&&d.includes('n'))y=dr.y+dr.h-h;
+ if(x<0){w+=x;x=0}if(y<0){h+=y;y=0}
+ it.x=x;it.y=y;it.w=w;if(img)it.h=h;
+ dr.el.style.left=x+'px';dr.el.style.top=y+'px';dr.el.style.width=w+'px';if(img)dr.el.style.height=h+'px';
+}
+function wdView(v){
+ $('#title').textContent='Word';$('#subtitle').textContent='Pega capturas, muévelas libremente y escribe donde quieras';
+ if(!WD){v.innerHTML='<div class="empty">Cargando documentos…</div>';wdLoad().then(()=>{if(cur==='word')render()});return}
+ const d=wdDoc();
+ v.innerHTML=`<div class="card wd-card"><div class="wd-bar">
+  <select id="wd-doc" style="width:auto;min-width:160px">${WD.docs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select>
+  <button class="chip" id="wd-new">＋ Nuevo</button><button class="chip" id="wd-ren">Renombrar</button><button class="chip" id="wd-rm" style="color:var(--bad)">Eliminar</button>
+  <span class="wd-sep"></span>
+  <button class="chip${d.orient!=='h'?' on':''}" id="wd-ov" title="Hoja vertical">▯ Vertical</button><button class="chip${d.orient==='h'?' on':''}" id="wd-oh" title="Hoja horizontal">▭ Horizontal</button>
+  <span class="wd-sep"></span>
+  <button class="chip" id="wd-zo" title="Alejar">−</button><button class="chip" id="wd-zl" title="Volver a 100%" style="min-width:56px">100%</button><button class="chip" id="wd-zi" title="Acercar">＋</button><button class="chip" id="wd-zf" title="Ajustar al ancho">Ajustar</button>
+  <span class="wd-sep"></span>
+  <button class="btn" id="wd-addt" style="padding:7px 14px">＋ Texto</button><button class="btn ghost" id="wd-addi" style="padding:7px 14px">🖼 Imagen</button><input type="file" id="wd-file" accept="image/*" multiple hidden>
+  <button class="chip" id="wd-undo">↶ Deshacer</button>
+  <span class="wd-sep"></span><span id="wd-tools" class="wd-tools"></span>
+  <span style="flex:1"></span>
+  <button class="chip" id="wd-copy">Copiar texto</button><button class="chip" id="wd-exp">⬇ Descargar .html</button>
+ </div><div class="wd-hint">Pega capturas con <b>Ctrl+V</b> · <b>Ctrl+rueda</b> para zoom · doble clic en la hoja para escribir · arrastra para mover · estira desde los bordes y esquinas (Mayús mantiene la proporción) · Supr para borrar</div>
+ <div class="wd-wrap" id="wd-wrap"><div class="wd-sizer" id="wd-sizer"><div class="wd-page" id="wd-page"></div></div></div></div>`;
+ wdRepaint();
+ const pg=$('#wd-page');let dr=null;
+ pg.onpointerdown=e=>{
+  const el=e.target.closest('.wdi');
+  if(!el){WDSEL=null;pg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));wdTools();return}
+  const id=el.dataset.id,it=wdItem(id);if(!it)return;
+  if(WDSEL!==id){pg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');WDSEL=id;wdTools()}
+  const rs=e.target.closest('.wdr'),hd=e.target.closest('.wdh');
+  if(!(rs||hd||it.type==='img'))return;
+  e.preventDefault();
+  dr={id,el,mode:rs?'rs':'mv',dir:rs?(rs.dataset.d||'se'):'',sx:e.clientX,sy:e.clientY,x:it.x,y:it.y,w:it.w,h:it.h||0,pre:JSON.stringify(wdDoc().items),moved:false};
+  el.setPointerCapture(e.pointerId);
+ };
+ pg.onpointermove=e=>{
+  if(!dr)return;const it=wdItem(dr.id);if(!it)return;
+  const dx=(e.clientX-dr.sx)/WDZ,dy=(e.clientY-dr.sy)/WDZ;if(Math.abs(dx)+Math.abs(dy)>2/WDZ)dr.moved=true;
+  if(dr.mode==='mv'){it.x=Math.max(0,Math.round(dr.x+dx));it.y=Math.max(0,Math.round(dr.y+dy));dr.el.style.left=it.x+'px';dr.el.style.top=it.y+'px'}
+  else wdResize(dr,it,dx,dy,e.shiftKey);
+ };
+ pg.onpointerup=pg.onpointercancel=()=>{if(dr&&dr.moved){WDUN.push(dr.pre);if(WDUN.length>40)WDUN.shift();wdFit();wdSave()}dr=null};
+ pg.ondblclick=e=>{if(e.target!==pg)return;const r=pg.getBoundingClientRect();wdAdd({type:'text',x:Math.max(0,Math.round((e.clientX-r.left)/WDZ)),y:Math.max(0,Math.round((e.clientY-r.top)/WDZ)),w:320,t:'',fs:16})};
+ pg.addEventListener('input',e=>{const c=e.target.closest('.wdc');if(!c)return;const it=wdItem(c.closest('.wdi').dataset.id);if(it){it.t=c.innerText.replace(/\n$/,'');wdSave()}});
+ pg.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.wdc');if(!c)return;const id=c.closest('.wdi').dataset.id;if(WDSEL!==id){pg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));c.closest('.wdi').classList.add('sel');WDSEL=id;wdTools()}c.dataset.pre=JSON.stringify(wdDoc().items)});
+ pg.addEventListener('focusout',e=>{const c=e.target.closest&&e.target.closest('.wdc');if(c&&c.dataset.pre&&c.dataset.pre!==JSON.stringify(wdDoc().items)){WDUN.push(c.dataset.pre);if(WDUN.length>40)WDUN.shift()}});
+ pg.addEventListener('paste',e=>{const c=e.target.closest&&e.target.closest('.wdc');if(!c)return;const cd=e.clipboardData;if(cd&&[...(cd.files||[])].some(f=>f.type.startsWith('image/')))return;e.preventDefault();document.execCommand('insertText',false,(cd?cd.getData('text/plain'):''))});
+ pg.addEventListener('dragover',e=>e.preventDefault());
+ pg.addEventListener('drop',e=>{const f=[...(e.dataTransfer?e.dataTransfer.files:[])].filter(x=>x.type.startsWith('image/'));if(!f.length)return;e.preventDefault();f.forEach((x,i)=>wdImg(x,i))});
+ $('#wd-tools').onclick=e=>{const b=e.target.closest('[data-wt]');if(b)wdAct(b.dataset.wt)};
+ $('#wd-tools').oninput=e=>{if(e.target.dataset.wc!==undefined){const it=wdItem(WDSEL);if(it){it.c=e.target.value;const c=document.querySelector(`.wdi[data-id="${it.id}"] .wdc`);if(c)c.style.color=it.c;wdSave()}}};
+ $('#wd-doc').onchange=e=>{WD.cur=e.target.value;WDSEL=null;WDUN=[];wdSave();render()};
+ $('#wd-new').onclick=()=>{const id='d'+Date.now().toString(36);WD.docs.push({id,title:'Documento '+(WD.docs.length+1),items:[],updated:Date.now()});WD.cur=id;WDSEL=null;WDUN=[];wdSave();render()};
+ $('#wd-ren').onclick=()=>ask({title:'Nombre del documento',label:'Nombre',val:d.title,ok:'Guardar',cancel:true,cb:n=>{d.title=n;wdSave();render()}});
+ $('#wd-rm').onclick=()=>{
+  open(`<h3>Eliminar documento</h3><p class="sub2">¿Seguro que quieres eliminar «${esc(d.title)}» con todo su contenido? Esta acción no se puede deshacer.</p><div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="wd-rmok" style="background:var(--bad);box-shadow:none">Eliminar</button></div>`);
+  $('#wd-rmok').onclick=()=>{WD.docs=WD.docs.filter(x=>x.id!==d.id);if(!WD.docs.length)WD.docs.push({id:'d'+Date.now().toString(36),title:'Documento 1',items:[],updated:Date.now()});WD.cur=WD.docs[0].id;WDSEL=null;WDUN=[];close();wdSave();render();toast('Documento eliminado')};
+ };
+ $('#wd-addt').onclick=()=>{const q=$('#wd-wrap').getBoundingClientRect(),r=pg.getBoundingClientRect();wdAdd({type:'text',x:60,y:Math.max(30,Math.round((q.top-r.top)/WDZ)+60),w:320,t:'',fs:16})};
+ $('#wd-addi').onclick=()=>$('#wd-file').click();
+ $('#wd-file').onchange=e=>{[...e.target.files].forEach((f,i)=>wdImg(f,i));e.target.value=''};
+ $('#wd-undo').onclick=wdUndo;
+ $('#wd-zo').onclick=()=>wdZoom(WDZ-.1);$('#wd-zi').onclick=()=>wdZoom(WDZ+.1);$('#wd-zl').onclick=()=>wdZoom(1);
+ $('#wd-zf').onclick=()=>{const wr=$('#wd-wrap');wdZoom((wr.clientWidth-56)/wdDims(d)[0])};
+ $('#wd-wrap').addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();wdZoom(WDZ*(e.deltaY<0?1.1:1/1.1),e.clientX,e.clientY)},{passive:false});
+ const setOr=o=>{if((d.orient||'v')===o)return;wdSnap();d.orient=o;const [W]=wdDims(d),fuera=d.items.filter(i=>i.x+i.w>W).length;wdSave();render();if(fuera)toast(fuera+(fuera===1?' elemento queda':' elementos quedan')+' fuera de la hoja; muévelos o cambia a Horizontal')};
+ $('#wd-ov').onclick=()=>setOr('v');$('#wd-oh').onclick=()=>setOr('h');
+ $('#wd-copy').onclick=()=>{const t=d.items.filter(i=>i.type==='text'&&(i.t||'').trim()).sort((a,b)=>a.y-b.y||a.x-b.x).map(i=>i.t.trim()).join('\n\n');if(!t){toast('No hay texto para copiar');return}copyText(t,'Texto copiado')};
+ $('#wd-exp').onclick=async()=>{const nm='word-'+(d.title||'documento').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-').replace(/^-|-$/g,'')+'.html';try{if(await saveFile(nm,wdHtml(d)))toast('Documento descargado: '+nm)}catch(x){toast('No se pudo descargar el documento')}};
 }
 function tplSeg(d){return `TICKET SECUNDARIO TORRE DE CONTROL\n---------DATOS CLIENTE----------\n* No. Ticket: ${d.ticket}\n* Se asocia al ticket master: ${d.master}\n* Fecha de creación de ticket: ${fdt(d.fc)}${d.fd?`\n* Fecha de descarte eléctrico: ${fdt(d.fd)}`:''}\n* Cliente: ${d.cli}\n* Horario de revisión: ${d.hor}\n\n--------DATOS IMPORTANTES--------\n* Nombre de Nodo: ${d.nodo}\n* Tipo de falla: ${d.falla}${tecTxt(d)}\n\n----------DIAGNÓSTICO-------------\n* Diagnóstico N1: ${d.diag}\n\nIngeniero N1: ${d.n1}\nIngeniero TC: @${d.tc}`}
 function segForm(t,num,child){
@@ -1879,7 +2170,7 @@ const stI=st=>({'En progreso':'🟢 En progreso','Suspendido':'🟡 Suspendido',
 function resueltoMsg(w){
  const tm=evTimesAt(w,w.endAt||Date.now())||{prog:0,sus:0,tot:0},bar='----------------------------------------';
  const cd=w.cdOn?tkList(w.cdTk).length:0,fo=w.foOn?tkList(w.foTk).length:0;
- return [`Ticket: ${w.id}`,`Estado: ${w.endAt?'🔴 Finalizado':stI((evTimes(w)||{}).st)}`,`Tramo: ${w.tramo}`,`Red afectada: ${w.red}`,`Fecha de afectación (GMT-5): ${fdt(w.acc)}`,`Fecha de resolución (GMT-5): ${w.endAt?fdt(w.endAt):''}`,bar,'TIEMPOS SLA (ACTUALIZADOS):',`Tiempo en progreso: ${fdur(tm.prog)}`,`Tiempo suspendido: ${fdur(tm.sus)}`,`Tiempo total transcurrido: ${fdur(tm.tot)}`,...(w.endAt?['⚠️ EVENTO RESUELTO ⚠️']:[]),bar,`Red Onnet: ${w.onnet}`,`Proveedor Offnet: ${w.prov}`,`País: ${w.pais}`,bar,'INFORMACIÓN ADICIONAL:',`• Tickets Caída Total: ${cd}`,`• Tickets Fibra Oscura: ${fo}`,...(hasCierre(w.cierre)?[bar,'CUADRO DE CIERRE:',...cuadroLines(w.cierre,w.acc,w.endAt,'•',w.id).filter(l=>!/^• (Ticket|Hora inicio|Hora fin)/.test(l))]:[])].join('\n');
+ return [`Ticket: ${w.id}`,`Estado: ${w.endAt?'🔴 Finalizado':stI((evTimes(w)||{}).st)}`,`Tramo: ${w.tramo}`,`Red afectada: ${w.red}`,`Fecha de afectación (GMT-5): ${fdt(w.acc)}`,`Fecha de resolución (GMT-5): ${w.endAt?fdt(w.endAt):''}`,bar,'TIEMPOS SLA (ACTUALIZADOS):',`Tiempo en progreso: ${fdur(tm.prog)}`,`Tiempo suspendido: ${fdur(tm.sus)}`,`Tiempo total transcurrido: ${fdur(tm.tot)}`,...(w.endAt?['⚠️ EVENTO RESUELTO ⚠️']:[]),bar,`Red Onnet: ${w.onnet}`,`Proveedor Offnet: ${w.prov}`,`País: ${w.pais}`,bar,'INFORMACIÓN ADICIONAL:',`• Tickets Caída Total: ${cd}`,`• Tickets Fibra Oscura: ${fo}`,...(hasCierre(w.cierre)?[bar,'CUADRO DE CIERRE:',...cuadroLines(w.cierre,w.acc,w.endAt,'•',w.id,w).filter(l=>!/^• (Ticket|Hora inicio|Hora fin|Tiempo en progreso|Tiempo suspendido)/.test(l))]:[])].join('\n');
 }
 function resueltoModal(w){
  const txt=resueltoMsg(w);
@@ -2027,9 +2318,9 @@ function evtView(v){
  const TK=(c,l)=>`<label class="ck"><input type="checkbox" data-k="${c}On" ${W[c+'On']?'checked':''}>${l}</label><div id="box-${c}" style="${W[c+'On']?'':'display:none'}"><textarea id="e-${c}Tk" data-k="${c}Tk" placeholder="Un ticket por línea. Puedes pegar el ticket con su descripción. Ej. TIK-20188018-J5S0  CORTE DE TRAMO …" style="min-height:64px">${esc(W[c+'Tk'])}</textarea><div class="tkh"><b id="cnt-${c}"></b><div id="chips-${c}" class="tkcs"></div></div></div>`;
  const S=(k,l,o)=>`<div><label for="e-${k}">${l}</label><select id="e-${k}" data-k="${k}"><option value="">Seleccionar</option>${o.map(x=>`<option ${x===W[k]?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
  const WH=[['Validaciones Noc','#ec4899'],['Avance por TCE','#3b82f6'],['Avance proveedor','#8b5cf6'],['Avance O&M','#10b5a4']];
- v.innerHTML=`${LK?'<div class="lockb"><span>🔒 Este seguimiento está resuelto: la plantilla está bloqueada. Reabre el ticket para editarla.</span><button class="btn" id="ev-reo">Reabrir ticket</button></div>':''}<div class="card abar"><div class="card-h" style="gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;flex:1"><button class="btn" id="ev-save">💾 Guardar Ticket</button><button class="btn ghost" id="ev-new">➕ Nuevo Ticket</button><button class="btn ghost" id="ev-del" style="color:var(--bad)">🗑️ Eliminar Ticket</button><button class="btn ghost" id="ev-ok" style="color:var(--ok)">✅ Marcar como resuelto</button><button class="btn ghost" id="ev-rs">⚠️ Evento resuelto</button><button class="btn ghost" id="ev-cc">🧾 Cuadro de Cierre</button>${t?'<button class="btn ghost" id="ev-av">💬 Agregar avance ↓</button>':''}<button class="btn ghost" id="ev-sum">📄 Resumen del evento</button></div>${t?`<span class="tag" style="--c:${TYPES[t.type]||'#3b82f6'}">${esc(t.type)}</span> ${(()=>{const e=evTimes(W),c=e?(e.st==='Suspendido'?'#f59e0b':e.st==='Resuelto'?'#ef4444':'#22c55e'):ST[t.st];return `<span class="tag" style="--c:${c}">${e?(e.st==='Resuelto'?'Finalizado':e.st):t.st}</span>`})()}`:'<span class="tag" style="--c:#6b7893">Sin guardar</span>'}</div></div>
+ v.innerHTML=`${LK?'<div class="lockb"><span>🔒 Este seguimiento está resuelto: la plantilla está bloqueada. Reabre el ticket para editarla.</span><button class="btn" id="ev-reo">Reabrir ticket</button></div>':''}<div class="card abar"><div class="card-h" style="gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;flex:1"><button class="btn" id="ev-save">💾 Guardar Ticket</button><button class="btn ghost" id="ev-new">➕ Nuevo Ticket</button><button class="btn ghost" id="ev-del" style="color:var(--bad)">🗑️ Eliminar Ticket</button><button class="btn ghost" id="ev-ok" style="color:var(--ok)">✅ Marcar como resuelto</button><button class="btn ghost" id="ev-rs">⚠️ Evento resuelto</button><button class="btn ghost" id="ev-cc">🧾 Cuadro de Cierre</button>${t?'<button class="btn ghost" id="ev-av">💬 Agregar avance ↓</button>':''}<button class="btn ghost" id="ev-sum">📄 Resumen del evento</button><button class="btn ghost" id="ev-hist">🕘 Historial</button></div>${t?`<span class="tag" style="--c:${TYPES[t.type]||'#3b82f6'}">${esc(t.type)}</span> ${(()=>{const e=evTimes(W),c=e?(e.st==='Suspendido'?'#f59e0b':e.st==='Resuelto'?'#ef4444':'#22c55e'):ST[t.st];return `<span class="tag" style="--c:${c}">${e?(e.st==='Resuelto'?'Finalizado':e.st):t.st}</span>`})()}`:'<span class="tag" style="--c:#6b7893">Sin guardar</span>'}</div></div>
  <div class="tg" style="margin-top:18px"><div class="card" id="evw" style="padding:6px 20px 24px">
- <label for="ev-open">Abrir ticket existente</label><select id="ev-open"><option value="">— Ticket nuevo —</option>${LV().filter(x=>!x.parent).map(x=>`<option value="${esc(x.id)}" ${x.id===EV?'selected':''}>${esc(x.type)} · ${esc(x.id)} · ${esc(x.site)}</option>`).join('')}</select>
+ <label for="ev-open">Abrir ticket existente <small style="color:var(--mut);font-weight:600">· solo los de hoy</small></label><select id="ev-open"><option value="">— Ticket nuevo —</option>${LV().filter(x=>!x.parent&&(x.id===EV||!isHist(x))).map(x=>`<option value="${esc(x.id)}" ${x.id===EV?'selected':''}>${esc(x.type)} · ${esc(x.id)} · ${esc(x.site)}</option>`).join('')}<option value="__hist">🕘 Ver historial (días anteriores)…</option></select>
  <div class="sech">📋 Datos del evento</div>
  <div class="fg2">${F('id','ID Ticket')}${D('acc','Fecha y hora de afectación GMT-5')}</div>${W.acc&&!W.t0?'<small style="color:var(--warn);font-weight:600">Toca la fecha y confirma para iniciar los tiempos.</small>':''}
  <div class="sech">⏸️ Suspensión y reanudación de tiempo</div>
@@ -2061,7 +2352,7 @@ function evtView(v){
  </div><div style="position:sticky;top:0"><pre class="tpl" id="tpl" data-ev style="position:static;max-height:68vh;overflow:auto"></pre><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="e-copy">📋 Copiar plantilla</button><button class="btn ghost" id="e-paste">📥 Pegar plantilla</button></div></div></div>`;
 
  {const ew=document.getElementById('evw');if(ew&&_keep)ew.scrollTop=_keep;if(_vk)v.scrollTop=_vk}
- if(LK){const okIds=new Set(['e-copy','ev-new','ev-sum','ev-open','ev-del','ev-reo','ev-rs','ev-cc']);v.querySelectorAll('input,select,textarea,button').forEach(el=>{if(!okIds.has(el.id)&&!el.classList.contains('asr'))el.disabled=true});const rb=$('#ev-reo');if(rb)rb.onclick=()=>{const x=T.find(y=>y.id===EV);if(!x)return;x.st='Abierto';delete x.closedAt;if(x.ev&&x.ev.endAt){x.ev.t0+=Date.now()-x.ev.endAt;x.ev.endAt=null}W=null;buildNav();render();toast(x.id+' reabierto')}}
+ if(LK){const okIds=new Set(['e-copy','ev-new','ev-sum','ev-open','ev-del','ev-reo','ev-rs','ev-cc','ev-hist']);v.querySelectorAll('input,select,textarea,button').forEach(el=>{if(!okIds.has(el.id)&&!el.classList.contains('asr'))el.disabled=true});const rb=$('#ev-reo');if(rb)rb.onclick=()=>{const x=T.find(y=>y.id===EV);if(!x)return;x.st='Abierto';delete x.closedAt;if(x.ev&&x.ev.endAt){x.ev.t0+=Date.now()-x.ev.endAt;x.ev.endAt=null}W=null;buildNav();render();toast(x.id+' reabierto')}}
  const upd=()=>{$('#tpl').textContent=tplEvento(W);saveWD()};upd();etrPaint();tkPaint('cd');tkPaint('fo');evTmPaint();
  const root=$('#evw');
  const onIn=e=>{
@@ -2128,9 +2419,10 @@ function evtView(v){
  const avc=$('#e-avc');if(avc)avc.onclick=()=>{W.avEdit=null;W.avTxt='';W.avAt='';W.who='';render()};
  $('#e-copy').onclick=()=>copyText(tplEvento(W),'Plantilla copiada');
  $('#e-paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&/ID Ticket:/.test(t)){pasteFill(t);return}pasteModal(t)};
- $('#ev-open').onchange=e=>{EV=e.target.value||null;W=null;render()};
+ $('#ev-open').onchange=e=>{if(e.target.value==='__hist'){e.target.value=EV||'';histModal();return}EV=e.target.value||null;W=null;render()};
  $('#ev-new').onclick=()=>{EV=null;W=null;render();toast('Formulario nuevo')};
  const ea=$('#ev-av');if(ea)ea.onclick=()=>{const x=$('#sec-av');if(x)x.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const t=$('#e-avTxt');if(t)t.focus()},500)};
+ $('#ev-hist').onclick=histModal;
  $('#ev-sum').onclick=()=>{
   if(!(W.id||'').trim()){const e=$('#e-id');e.style.borderColor='var(--bad)';e.focus();toast('Escribe el ID Ticket');return}
   const base=T.find(x=>x.id===W.id.trim())||{},txt=resumenEvento({...base,id:W.id.trim(),ev:W});
@@ -2144,14 +2436,15 @@ function evtView(v){
    if(ci)W.cierre=ci;
    if(ini&&ini!==W.acc){W.acc=ini;W.t0=Date.parse(ini);W.avs.push({who:'Afectación modificada',at:ini,txt:''})}
    const was=W.etr;W.etr=null;
-   if(!saveEv()){W.etr=was;return}
+   if(!saveEv()){W.etr=was;return false}
    const x=T.find(y=>y.id===EV),n=resolverTicket(x,at,tm);W=null;close();buildNav();render();toast(x.id+' resuelto'+(n?' junto con '+n+(n===1?' secundario':' secundarios'):'')+': ahora está en Resueltos');
    if(after)after(x);
+   return true;
   };
   if(cc)cuadroModal({id:W.id.trim(),ev:W},'cerrar',go);else cerrarModal({id:W.id.trim(),ev:W},go);
  };
  $('#ev-ok').onclick=()=>cerrar();
- $('#ev-rs').onclick=()=>{if((W.id||'').trim()&&W.endAt){resueltoModal(W);return}cerrar(x=>resueltoModal(x.ev))};
+ $('#ev-rs').onclick=()=>{if((W.id||'').trim()&&W.endAt){const x=T.find(y=>y.id===EV);if(x&&x.st!=='Resuelto'){x.st='Resuelto';x.closedAt=x.closedAt||W.endAt;buildNav();render()}resueltoModal(W);return}cerrar(x=>resueltoModal(x.ev))};
  $('#ev-cc').onclick=()=>{
   if((W.id||'').trim()&&W.endAt){const x=T.find(y=>y.id===EV);if(x&&x.ev)cuadroModal({id:x.id,ev:x.ev},'solo',(at,tm,ci,ini)=>{x.ev.cierre=ci;if(ini&&ini!==x.ev.acc){x.ev.acc=ini;x.ev.t0=Date.parse(ini)}close();W=null;buildNav();render();toast('Cuadro de cierre guardado')});return}
   cerrar(null,true)};
@@ -2171,6 +2464,7 @@ document.body.classList.add('boot');setTimeout(()=>document.body.classList.remov
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.6,x=document.createElement('span');x.className='rip';x.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(x);setTimeout(()=>x.remove(),650)});
 $('#shBtn').onclick=shareModal;
 $('#sumBtn').onclick=()=>resumenModal(cur.startsWith('esc:')?cur.slice(4):'all');
+document.addEventListener('paste',wdPaste);document.addEventListener('keydown',wdKey);
 buildNav();render();initMe();tmPaint();setInterval(()=>{etrPaint();tmPaint();evTmPaint();tplLive();alarmTick()},1000);
 </script>
 </body>

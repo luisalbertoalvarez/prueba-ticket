@@ -852,7 +852,7 @@ function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok(window
 async function saveFile(name,data){
  let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
  if(dl){try{await dl.save({filename:name,data});return true}catch(e){if(e&&e.code==='declined')return false;throw e}}
- const type=/\.json$/i.test(name)?'application/json':/\.xlsx$/i.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv;charset=utf-8';
+ const type=/\.json$/i.test(name)?'application/json':/\.xlsx$/i.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.pdf$/i.test(name)?'application/pdf':'text/csv;charset=utf-8';
  const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
  a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},2000);
  return true;
@@ -1885,10 +1885,6 @@ function wdAct(k){
  else if(k==='i')it.i=!it.i;
  wdRepaint();wdSave();
 }
-function wdHtml(d){
- const L=d.items.slice().sort((a,b)=>(a.z||0)-(b.z||0)),[PW,PH]=wdDims(d),H=Math.max(PH,...L.map(i=>i.y+(i.h||200)+80));
- return `<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(d.title)}</title><body style="margin:0;background:#e9edf3"><div style="position:relative;width:${PW}px;height:${H}px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif">${L.map(i=>i.type==='img'?`<img src="${i.src}" style="position:absolute;left:${i.x}px;top:${i.y}px;width:${i.w}px;height:${i.h}px">`:`<div style="position:absolute;left:${i.x}px;top:${i.y}px;width:${i.w}px;white-space:pre-wrap;line-height:1.35;font-size:${i.fs||16}px;font-weight:${i.b?700:400};font-style:${i.i?'italic':'normal'};color:${i.c||'#111111'}">${esc(i.t||'')}</div>`).join('')}</div></body></html>`;
-}
 function wdResize(dr,it,dx,dy,shift){
  const d=dr.dir||'se',img=it.type==='img',min=img?40:120;
  let x=dr.x,y=dr.y,w=dr.w,h=dr.h;
@@ -1910,6 +1906,53 @@ function wdResize(dr,it,dx,dy,shift){
  it.x=x;it.y=y;it.w=w;if(img)it.h=h;
  dr.el.style.left=x+'px';dr.el.style.top=y+'px';dr.el.style.width=w+'px';if(img)dr.el.style.height=h+'px';
 }
+function wdLoadPdf(){return new Promise((ok,no)=>{if(window.jspdf)return ok(window.jspdf.jsPDF);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):no(new Error('jspdf'));s.onerror=()=>no(new Error('jspdf'));document.head.appendChild(s)})}
+const wdAscii=t=>String(t).replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/•/g,'-');
+const wdVec=t=>!/[^\n\t\x20-\x7E\u00A0-\u00FF]/.test(t);
+const wdNorm=src=>/^data:image\/(png|jpe?g)/i.test(src)?Promise.resolve(src):new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);ok(c.toDataURL('image/png'))};im.onerror=()=>ok(src);im.src=src});
+function wdRaster(it,txt){
+ const fs=it.fs||16,K=2,c=document.createElement('canvas'),x=c.getContext('2d'),font=`${it.i?'italic ':''}${it.b?'bold ':''}${fs}px Arial, Helvetica, sans-serif`;
+ x.font=font;const maxW=it.w-12,lines=[];
+ txt.split('\n').forEach(par=>{let cur='';par.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur)});
+ const h=Math.round(lines.length*fs*1.35+8);c.width=it.w*K;c.height=h*K;
+ const g=c.getContext('2d');g.scale(K,K);g.font=font;g.fillStyle=it.c||'#111111';
+ lines.forEach((ln,k)=>g.fillText(ln,6,4+fs*1.02+k*fs*1.35));
+ return {url:c.toDataURL('image/png'),h};
+}
+async function wdPdf(d,JsPDF){
+ JsPDF=JsPDF||await wdLoadPdf();
+ const [W,PH]=wdDims(d),land=d.orient==='h';
+ const doc=new JsPDF({orientation:land?'landscape':'portrait',unit:'px',format:[W,PH],hotfixes:['px_scaling'],compress:true});
+ const style=it=>it.b&&it.i?'bolditalic':it.b?'bold':it.i?'italic':'normal';
+ const L=d.items.slice().sort((a,b)=>(a.z||0)-(b.z||0)),prep=[];
+ for(const it of L){
+  if(it.type==='img'){const src=await wdNorm(it.src);prep.push({it,h:it.h,src,fmt:/^data:image\/jpe?g/i.test(src)?'JPEG':'PNG'});continue}
+  const raw=it.t||'',txt=wdAscii(raw);if(!raw.trim())continue;
+  const fs=it.fs||16;
+  if(wdVec(txt)){doc.setFont('helvetica',style(it));doc.setFontSize(fs);const lines=doc.splitTextToSize(txt,it.w-12);prep.push({it,vec:true,lines,fs,h:lines.length*fs*1.35+8})}
+  else{const r=wdRaster(it,raw);prep.push({it,url:r.url,h:r.h})}
+ }
+ const bottom=Math.max(PH,...prep.map(q=>q.it.y+q.h)),n=Math.max(1,Math.ceil(bottom/PH));
+ for(let p=0;p<n;p++){
+  if(p>0)doc.addPage([W,PH],land?'l':'p');
+  const top=p*PH,bot=top+PH;
+  prep.forEach(q=>{
+   if(q.it.y>=bot||q.it.y+q.h<=top)return;
+   const y=q.it.y-top;
+   if(q.it.type==='img')doc.addImage(q.src,q.fmt,q.it.x,y,q.it.w,q.it.h,undefined,'FAST');
+   else if(q.vec){doc.setFont('helvetica',style(q.it));doc.setFontSize(q.fs);doc.setTextColor(q.it.c||'#111111');q.lines.forEach((ln,k)=>doc.text(ln,q.it.x+6,y+4+q.fs*1.02+k*q.fs*1.35))}
+   else doc.addImage(q.url,'PNG',q.it.x,y,q.it.w,q.h,undefined,'FAST');
+  });
+ }
+ return doc.output('blob');
+}
+async function savePdf(blob,name){
+ if(window.showSaveFilePicker){
+  try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Documento PDF',accept:{'application/pdf':['.pdf']}}]});const w=await h.createWritable();await w.write(blob);await w.close();return 'ok'}
+  catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+ }
+ try{return (await saveFile(name,blob))?'ok':'cancel'}catch(e){return 'err'}
+}
 function wdView(v){
  $('#title').textContent='Word';$('#subtitle').textContent='Pega capturas, muévelas libremente y escribe donde quieras';
  if(!WD){v.innerHTML='<div class="empty">Cargando documentos…</div>';wdLoad().then(()=>{if(cur==='word')render()});return}
@@ -1926,7 +1969,7 @@ function wdView(v){
   <button class="chip" id="wd-undo">↶ Deshacer</button>
   <span class="wd-sep"></span><span id="wd-tools" class="wd-tools"></span>
   <span style="flex:1"></span>
-  <button class="chip" id="wd-copy">Copiar texto</button><button class="chip" id="wd-exp">⬇ Descargar .html</button>
+  <button class="chip" id="wd-copy">Copiar texto</button><button class="btn" id="wd-pdf" style="padding:7px 14px">⬇ Descargar PDF</button>
  </div><div class="wd-hint">Pega capturas con <b>Ctrl+V</b> · <b>Ctrl+rueda</b> para zoom · doble clic en la hoja para escribir · arrastra para mover · estira desde los bordes y esquinas (Mayús mantiene la proporción) · Supr para borrar</div>
  <div class="wd-wrap" id="wd-wrap"><div class="wd-sizer" id="wd-sizer"><div class="wd-page" id="wd-page"></div></div></div></div>`;
  wdRepaint();
@@ -1975,8 +2018,17 @@ function wdView(v){
  const setOr=o=>{if((d.orient||'v')===o)return;wdSnap();d.orient=o;const [W]=wdDims(d),fuera=d.items.filter(i=>i.x+i.w>W).length;wdSave();render();if(fuera)toast(fuera+(fuera===1?' elemento queda':' elementos quedan')+' fuera de la hoja; muévelos o cambia a Horizontal')};
  $('#wd-ov').onclick=()=>setOr('v');$('#wd-oh').onclick=()=>setOr('h');
  $('#wd-copy').onclick=()=>{const t=d.items.filter(i=>i.type==='text'&&(i.t||'').trim()).sort((a,b)=>a.y-b.y||a.x-b.x).map(i=>i.t.trim()).join('\n\n');if(!t){toast('No hay texto para copiar');return}copyText(t,'Texto copiado')};
- $('#wd-exp').onclick=async()=>{const nm='word-'+(d.title||'documento').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-').replace(/^-|-$/g,'')+'.html';try{if(await saveFile(nm,wdHtml(d)))toast('Documento descargado: '+nm)}catch(x){toast('No se pudo descargar el documento')}};
-}
+ $('#wd-pdf').onclick=async()=>{
+  const b=$('#wd-pdf');if(b.disabled)return;
+  if(!d.items.length){toast('La hoja está vacía: agrega texto o imágenes antes de descargar');return}
+  const t0=b.textContent;b.disabled=true;b.textContent='Generando PDF…';
+  try{
+   const blob=await wdPdf(d),nm='word-'+(d.title||'documento').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-').replace(/^-|-$/g,'')+'.pdf',r=await savePdf(blob,nm);
+   if(r==='ok')toast('PDF guardado: '+nm);else if(r==='err')toast('No se pudo guardar el PDF');
+  }catch(x){toast('No se pudo crear el PDF. Se necesita conexión para cargar la librería de PDF.')}
+  b.disabled=false;b.textContent=t0;
+ };
+ }
 function tplSeg(d){return `TICKET SECUNDARIO TORRE DE CONTROL\n---------DATOS CLIENTE----------\n* No. Ticket: ${d.ticket}\n* Se asocia al ticket master: ${d.master}\n* Fecha de creación de ticket: ${fdt(d.fc)}${d.fd?`\n* Fecha de descarte eléctrico: ${fdt(d.fd)}`:''}\n* Cliente: ${d.cli}\n* Horario de revisión: ${d.hor}\n\n--------DATOS IMPORTANTES--------\n* Nombre de Nodo: ${d.nodo}\n* Tipo de falla: ${d.falla}${tecTxt(d)}\n\n----------DIAGNÓSTICO-------------\n* Diagnóstico N1: ${d.diag}\n\nIngeniero N1: ${d.n1}\nIngeniero TC: @${d.tc}`}
 function segForm(t,num,child){
  const base=dataOf(t),d0=child?child.d.diag:base.diag;
@@ -2057,7 +2109,7 @@ function corteForm(et,type){
  type=type||(et&&et.type)||'Corte';const dkey=et?'corte-edit-'+et.id:'corte-'+type,drf=DR.get(dkey),ed=drf||(et?dataOf(et):null);
  const I=(id,l,t)=>`<div><label for="c-${id}">${l}</label><input id="c-${id}" type="${t||'text'}"></div>`;
  const P=(id,l)=>`<div><label for="c-${id}">${l}</label><input id="c-${id}" data-pk readonly placeholder="Seleccionar fecha y hora" style="cursor:pointer"></div>`;
- const S=(id,l,opts)=>`<div><label for="c-${id}">${l}</label><select id="c-${id}"><option value="" disabled selected>Seleccionar</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>`;
+ const S=(id,l,opts,x)=>`<div><label for="c-${id}">${l}</label><select id="c-${id}"><option value="" disabled selected>Seleccionar</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}${x||''}</select></div>`;
  const cliOpts=()=>'<option value="" disabled>Seleccionar</option><option>UFINET</option>'+CUSTOM.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__otro">Otro…</option>';
  const grp=(n,rm)=>`<div class="eg"><div class="sec" style="display:flex;align-items:center">Información técnica · Equipo <span class="gn" style="margin-left:5px">${n}</span>${rm?'<button type="button" class="rm" aria-label="Quitar equipo" style="margin-left:auto;border:0;background:none;color:var(--bad);font-weight:700;font-size:12.5px">Quitar</button>':''}</div><div class="fg3"><div><label>Equipo Acceso<input class="g-e" placeholder="Busca el nodo…" autocomplete="off" style="font-weight:500"></label></div><div><label>Hostname<input class="g-i" placeholder="Hostname" autocomplete="off" style="font-weight:500"></label></div><div><label>Puerto<input class="g-p" style="font-weight:500"></label></div></div></div>`;
  open(`<div class="mh"><h3>${et?'Editar plantilla':'Escalación Torre de Control'} · ${type}</h3><p class="sub2">Completa los datos y copia la plantilla lista para enviar.</p></div><div class="mb"><div class="tg"><div>
@@ -2067,7 +2119,7 @@ function corteForm(et,type){
  ${S('hor','Horario de revisión',HORARIOS)}
  <div class="sec">Datos importantes</div>
  ${I('nodo','Nombre de Nodo')}
- ${S('falla','Tipo de falla',type==='N1'?[...FALLAS,'CORTE URBANO']:FALLAS)}
+ ${S('falla','Tipo de falla',type==='N1'?[...FALLAS,'CORTE URBANO']:FALLAS,'<option value="__otro">Otro…</option>')}
  <div id="egs">${grp(1,false)}</div>
  <div style="margin-top:14px"><button type="button" class="btn ghost" id="addEq">+ Agregar equipo</button></div>
  <div class="sec">Diagnóstico</div>
@@ -2110,6 +2162,13 @@ function corteForm(et,type){
    cb:n=>{if(!CUSTOM.includes(n)&&n.toUpperCase()!=='UFINET'){CUSTOM.push(n);try{localStorage.setItem('netops-clientes',JSON.stringify(CUSTOM))}catch(x){}}s.innerHTML=cliOpts();s.value=n.toUpperCase()==='UFINET'?'UFINET':n;prev=s.value;upd()},
    onCancel:()=>{s.value=prev;upd()}});
  };
+ {const fs=$('#c-falla');let pf=fs.value;fs.addEventListener('change',()=>{
+  if(fs.value!=='__otro'){pf=fs.value;return}
+  fs.value=pf;
+  ask({title:'Otro tipo de falla',sub:'Escribe el tipo de falla. Saldrá en la plantilla.',label:'Tipo de falla',ph:'Ej. DEGRADACIÓN DE SERVICIO',ok:'Agregar',cancel:true,
+   cb:n=>{n=n.toUpperCase();if(![...fs.options].some(o=>o.value===n))fs.insertBefore(new Option(n,n),fs.querySelector('option[value="__otro"]'));fs.value=n;pf=n;upd()},
+   onCancel:()=>{fs.value=pf;upd()}});
+ })}
  $('#addEq').onclick=()=>{const n=document.querySelectorAll('#egs .eg').length+1;$('#egs').insertAdjacentHTML('beforeend',grp(n,true));renum();syncVals();upd();$('#egs').lastElementChild.querySelector('input').focus()};
  $('#egs').onclick=e=>{const b=e.target.closest('.rm');if(b){const gs=[...document.querySelectorAll('#egs .eg')],vt=$('#vals').querySelectorAll('.g-v')[gs.indexOf(b.closest('.eg'))];if(vt)vt.remove();b.closest('.eg').remove();renum();syncVals();upd()}};
  sugAttach($('#egs'),'.g-e,.g-i',(inp,r)=>{const g=inp.closest('.eg');g.querySelector('.g-e').value=r.n;g.querySelector('.g-i').value=r.h;const nd=$('#c-nodo');if(nd&&!nd.value.trim())nd.value=r.n;upd();g.querySelector('.g-p').focus()});
@@ -2316,7 +2375,7 @@ function evtView(v){
  const F=(k,l,ty)=>`<div><label for="e-${k}">${l}</label><input id="e-${k}" data-k="${k}" type="${ty||'text'}" value="${esc(W[k]||'')}"></div>`;
  const D=(k,l)=>`<div><label for="e-${k}">${l}</label><input id="e-${k}" data-dt="${k}" readonly placeholder="Seleccionar fecha y hora" value="${esc(fdt(W[k]))}" style="cursor:pointer"></div>`;
  const TK=(c,l)=>`<label class="ck"><input type="checkbox" data-k="${c}On" ${W[c+'On']?'checked':''}>${l}</label><div id="box-${c}" style="${W[c+'On']?'':'display:none'}"><textarea id="e-${c}Tk" data-k="${c}Tk" placeholder="Un ticket por línea. Puedes pegar el ticket con su descripción. Ej. TIK-20188018-J5S0  CORTE DE TRAMO …" style="min-height:64px">${esc(W[c+'Tk'])}</textarea><div class="tkh"><b id="cnt-${c}"></b><div id="chips-${c}" class="tkcs"></div></div></div>`;
- const S=(k,l,o)=>`<div><label for="e-${k}">${l}</label><select id="e-${k}" data-k="${k}"><option value="">Seleccionar</option>${o.map(x=>`<option ${x===W[k]?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+ const S=(k,l,o,x)=>`<div><label for="e-${k}">${l}</label><select id="e-${k}" data-k="${k}"><option value="">Seleccionar</option>${o.map(x=>`<option ${x===W[k]?'selected':''}>${esc(x)}</option>`).join('')}${x||''}</select></div>`;
  const WH=[['Validaciones Noc','#ec4899'],['Avance por TCE','#3b82f6'],['Avance proveedor','#8b5cf6'],['Avance O&M','#10b5a4']];
  v.innerHTML=`${LK?'<div class="lockb"><span>🔒 Este seguimiento está resuelto: la plantilla está bloqueada. Reabre el ticket para editarla.</span><button class="btn" id="ev-reo">Reabrir ticket</button></div>':''}<div class="card abar"><div class="card-h" style="gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;flex:1"><button class="btn" id="ev-save">💾 Guardar Ticket</button><button class="btn ghost" id="ev-new">➕ Nuevo Ticket</button><button class="btn ghost" id="ev-del" style="color:var(--bad)">🗑️ Eliminar Ticket</button><button class="btn ghost" id="ev-ok" style="color:var(--ok)">✅ Marcar como resuelto</button><button class="btn ghost" id="ev-rs">⚠️ Evento resuelto</button><button class="btn ghost" id="ev-cc">🧾 Cuadro de Cierre</button>${t?'<button class="btn ghost" id="ev-av">💬 Agregar avance ↓</button>':''}<button class="btn ghost" id="ev-sum">📄 Resumen del evento</button><button class="btn ghost" id="ev-hist">🕘 Historial</button></div>${t?`<span class="tag" style="--c:${TYPES[t.type]||'#3b82f6'}">${esc(t.type)}</span> ${(()=>{const e=evTimes(W),c=e?(e.st==='Suspendido'?'#f59e0b':e.st==='Resuelto'?'#ef4444':'#22c55e'):ST[t.st];return `<span class="tag" style="--c:${c}">${e?(e.st==='Resuelto'?'Finalizado':e.st):t.st}</span>`})()}`:'<span class="tag" style="--c:#6b7893">Sin guardar</span>'}</div></div>
  <div class="tg" style="margin-top:18px"><div class="card" id="evw" style="padding:6px 20px 24px">
@@ -2332,7 +2391,7 @@ function evtView(v){
  ${W.eqs.map((q,i)=>`<div class="fg3" style="margin-top:6px"><div><label>Nodo<input data-ei="${i}" data-ef="n" value="${esc(q.n||'')}"></label></div><div><label>Hostname<input data-ei="${i}" data-ef="h" value="${esc(q.h)}"></label></div><div><label>Puerto<input data-ei="${i}" data-ef="p" value="${esc(q.p)}"></label></div>${i?`<button type="button" class="chip" data-rm="${i}" style="grid-column:1/-1;justify-self:end;margin-top:8px;color:var(--bad)">Quitar equipo ${i+1}</button>`:''}</div>`).join('')}
  <div style="margin-top:12px"><button type="button" class="btn ghost" id="e-add">+ Agregar equipo</button></div>
  <div class="sech">🌐 Red y proveedor</div>
- <div class="fg2">${S('red','Red afectada',REDES)}${S('onnet','Red Onnet',['Si','No'])}</div>
+ <div class="fg2">${S('red','Red afectada',W.red&&!REDES.includes(W.red)?[...REDES,W.red]:REDES,'<option value="__otro">Otro…</option>')}${S('onnet','Red Onnet',['Si','No'])}</div>
  <div class="fg2"><div><label for="e-prov">Proveedor Offline</label><select id="e-prov" data-k="prov">${['UFINET',...PROVS].map(x=>`<option value="${esc(x)}" ${x===W.prov?'selected':''}>${esc(x)}</option>`).join('')}<option value="__otro">Otros…</option></select></div>${F('pais','País de falla')}</div>
  <div class="sech">💥 Impacto</div>
  <div class="fg2" style="grid-template-columns:2fr 1fr"><div><label for="e-impacto">Impacto</label><input id="e-impacto" data-k="impacto" value="${esc(W.impacto)}" placeholder="Describe el impacto"></div><div><label for="e-cap">Capacidad afectada</label><div class="cap"><input id="e-cap" data-k="cap" type="number" min="0" inputmode="numeric" value="${esc(W.cap)}" style="padding-right:36px"><span>G</span></div></div></div>
@@ -2359,6 +2418,10 @@ function evtView(v){
   const el=e.target;
   if(el.dataset.ei!==undefined){W.eqs[+el.dataset.ei][el.dataset.ef]=el.value;upd();return}
   const k=el.dataset.k;if(!k)return;
+  if(k==='red'){
+   if(e.type!=='change')return;
+   if(el.value==='__otro'){el.value=W.red||'';ask({title:'Otra red afectada',sub:'Escribe la afectación. Saldrá en la plantilla de seguimiento.',label:'Red afectada',ph:'Ej. CORTE FIBRA TRONCAL',ok:'Agregar',cancel:true,cb:n=>{W.red=n.toUpperCase();render()}});return}
+  }
   if(k==='prov'){
    if(e.type!=='change')return;
    if(el.value==='__otro'){el.value=W.prov;ask({title:'Nuevo proveedor',sub:'Se guardará para futuros casos.',label:'Nombre del proveedor',ph:'Ej. Telconet',ok:'Agregar',cancel:true,cb:n=>{if(n.toUpperCase()!=='UFINET'&&!PROVS.includes(n)){PROVS.push(n);try{localStorage.setItem('netops-provs',JSON.stringify(PROVS))}catch(x){}}W.prov=n.toUpperCase()==='UFINET'?'UFINET':n;render()}});return}
